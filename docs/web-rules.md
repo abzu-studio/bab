@@ -2,7 +2,7 @@
 
 December 2026. These rules apply to every Abzu Studio web (Adê, Bâb and whatever comes next). Each web is
 treated as a commercial, public Abzu Studio product, never as personal configuration. Signature:
-"Made by Enki"; Abzu Studio is the house.
+"Built by Enki"; Abzu Studio is the house.
 
 ## Engineering
 

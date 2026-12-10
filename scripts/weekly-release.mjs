@@ -62,7 +62,7 @@ if (!last) {
 }
 
 const name = pkg.name;
-writeFileSync('.release-notes.md', `${notes}\n\n---\nMade by Enki · Abzu Studio\n`);
+writeFileSync('.release-notes.md', `${notes}\n\n---\nBuilt by Enki · Abzu Studio\n`);
 out('skip', 'false');
 out('version', version);
 out('tag', `v${version}`);
