@@ -19,11 +19,11 @@ let r = await X('/api/health'); ok(r.s === 200 && JSON.stringify(r.j) === '{"ok"
 r = await A('/api/admin/session'); ok(r.s === 200 && r.j.setup === true && r.j.me === null, 'session setup');
 r = await X('/api/admin/events', 'POST', { name: 'x' }); ok(r.s === 401 && r.j.error === 'admin', 'no session 401');
 r = await fetch(base + '/api/admin/login', { method: 'POST', body: '{}' }); ok(r.status === 403, 'csrf');
-{ r = await A('/api/admin/setup', 'POST', { code: 'NOPE', user: 'j', password: 'abcdefghijk' }); ok(r.s === 403 && r.j.error === 'setup_code', 'setup wrong code ' + JSON.stringify(r)); }
-r = await A('/api/admin/setup', 'POST', { code, user: 'j', name: 'J', password: 'short' }); ok(r.s === 400 && r.j.error === 'password_short', 'short pw');
-r = await A('/api/admin/setup', 'POST', { code, user: 'J', name: 'J', password: 'bab-demo-2026' }); ok(r.s === 200 && r.j.me.role === 'admin' && r.j.me.user === 'j', 'setup ' + JSON.stringify(r));
+{ r = await A('/api/admin/setup', 'POST', { code: 'NOPE', user: 'admin', password: 'abcdefghijk' }); ok(r.s === 403 && r.j.error === 'setup_code', 'setup wrong code ' + JSON.stringify(r)); }
+r = await A('/api/admin/setup', 'POST', { code, user: 'admin', name: 'Admin', password: 'short' }); ok(r.s === 400 && r.j.error === 'password_short', 'short pw');
+r = await A('/api/admin/setup', 'POST', { code, user: 'Admin', name: 'Admin', password: 'bab-demo-2026' }); ok(r.s === 200 && r.j.me.role === 'admin' && r.j.me.user === 'admin', 'setup ' + JSON.stringify(r));
 r = await X('/api/admin/setup', 'POST', { code, user: 'z', password: 'bab-demo-2026' }); ok(r.s === 403 || r.s === 409, 'setup twice ' + r.s);
-r = await A('/api/admin/session'); ok(r.j.setup === false && r.j.me.user === 'j', 'session me');
+r = await A('/api/admin/session'); ok(r.j.setup === false && r.j.me.user === 'admin', 'session me');
 r = await A('/api/admin/events', 'POST', { name: '  Cena   de gala ', date: '2026-12-14', time: '20:30' }); ok(r.s === 200 && r.j.result.name === 'Cena de gala' && /Z$/.test(r.j.result.createdAt), 'event ' + JSON.stringify(r.j));
 const ev = r.j.result.id;
 r = await A('/api/admin/events', 'POST', { name: 'Bad', date: '2026-02-30', time: '20:30' }); ok(r.j.error === 'event_date', 'bad date');
@@ -160,12 +160,12 @@ r = await A('/api/admin/state'); ok(r.j.people[0].locked === true, 'admin sees l
   r = await Q('/api/admin/state'); ok(r.s === 401, 'closed device is out ' + r.s);
   r = await A(`/api/admin/tickets/${vt[0].code}/void`, 'POST', { on: false }); ok(r.s === 200 && !r.j.result.voidedAt, 'unvoid');
   r = await A('/api/admin/log'); const acts = (r.j.log || []).map(x => x.action);
-  ok(r.s === 200 && ['void', 'unvoid', 'pair', 'device_out', 'event_new', 'event_edit', 'issue', 'clash', 'account_new'].every(a => acts.includes(a)) && r.j.log[0].action === 'unvoid' && r.j.log[0].who === 'J', 'log ' + JSON.stringify(r.j.log?.slice(0, 3)) + ' ' + acts.join());
+  ok(r.s === 200 && ['void', 'unvoid', 'pair', 'device_out', 'event_new', 'event_edit', 'issue', 'clash', 'account_new'].every(a => acts.includes(a)) && r.j.log[0].action === 'unvoid' && r.j.log[0].who === 'Admin', 'log ' + JSON.stringify(r.j.log?.slice(0, 3)) + ' ' + acts.join());
   r = await A('/api/admin/export'); ok(r.s === 200 && /attachment/.test(r.h.get('content-disposition') || ''), 'export ' + r.s + ' ' + r.h.get('content-disposition'));
   r = await A('/api/admin/state'); ok(/Z$/.test(r.j.exportedAt || ''), 'exportedAt ' + r.j.exportedAt);
   r = await D('/api/admin/export'); ok(r.s === 401 || r.s === 403, 'export needs admin'); }
 // ── workspaces, limits, templates, share and pass ──
-{ r = await A('/api/admin/state'); ok(r.j.me.super === true && r.j.ws.id === 'abzu' && r.j.ws.open === true && r.j.workspaces?.[0]?.name === 'Abzu Studio' && r.j.workspaces[0].events >= 3 && r.j.templates.length === 4 && r.j.accounts.find(a => a.user === 'j')?.super === true, 'super state ' + JSON.stringify({ me: r.j.me, ws: r.j.ws, w: r.j.workspaces, t: r.j.templates?.length }));
+{ r = await A('/api/admin/state'); ok(r.j.me.super === true && r.j.ws.id === 'abzu' && r.j.ws.open === true && r.j.workspaces?.[0]?.name === 'Abzu Studio' && r.j.workspaces[0].events >= 3 && r.j.templates.length === 4 && r.j.accounts.find(a => a.user === 'admin')?.super === true, 'super state ' + JSON.stringify({ me: r.j.me, ws: r.j.ws, w: r.j.workspaces, t: r.j.templates?.length }));
   r = await A('/api/admin/workspaces', 'POST', { name: 'Cliente A', maxEvents: 1, maxTickets: 2, admin: { user: 'puerta', name: 'X' } }); ok(r.s === 409 && r.j.error === 'user_exists', 'ws admin user taken ' + JSON.stringify(r.j));
   r = await A('/api/admin/workspaces', 'POST', { name: 'Cliente A', maxEvents: 1, maxTickets: 2, until: '2026-02-30' }); ok(r.s === 400 && r.j.error === 'ws_until', 'ws bad until');
   r = await A('/api/admin/workspaces', 'POST', { name: '  Cliente   A ', maxEvents: 1, maxTickets: 2, admin: { user: 'Ana', name: 'Ana Ruiz' } });
@@ -178,7 +178,7 @@ r = await A('/api/admin/state'); ok(r.j.people[0].locked === true, 'admin sees l
   r = await C('/api/admin/workspaces', 'POST', { name: 'Otro' }); ok(r.s === 403, 'client cannot make workspaces');
   r = await C(`/api/admin/workspaces/${wa}`, 'PATCH', { maxTickets: 99 }); ok(r.s === 403, 'client cannot lift its limits');
   r = await C('/api/admin/accounts', 'POST', { user: 'super2', role: 'admin', super: true }); ok(r.s === 403, 'client cannot make super accounts');
-  r = await C('/api/admin/accounts', 'POST', { user: 'j', role: 'editor' }); ok(r.s === 409 && r.j.error === 'user_exists', 'users unique across workspaces');
+  r = await C('/api/admin/accounts', 'POST', { user: 'admin', role: 'editor' }); ok(r.s === 409 && r.j.error === 'user_exists', 'users unique across workspaces');
   r = await C(`/api/admin/events/${ev}`, 'PATCH', { name: 'Hack' }); ok(r.s === 404, 'client cannot touch Abzu events ' + r.s);
   r = await C(`/api/admin/tickets/${tks[1].code}/redeem`, 'POST'); ok(r.s === 404, 'client cannot redeem Abzu tickets ' + r.s);
   r = await C(`/api/admin/accounts/${me.id}`, 'DELETE'); ok(r.s === 404, 'client cannot touch Abzu accounts ' + r.s);
@@ -191,8 +191,8 @@ r = await A('/api/admin/state'); ok(r.j.people[0].locked === true, 'admin sees l
   r = await C('/api/admin/issue', 'POST', { personId: la.id, eventId: eva, receipt: 'A-1', count: 3 }); ok(r.s === 403 && r.j.error === 'ws_tickets', 'max tickets ' + JSON.stringify(r.j));
   r = await C('/api/admin/issue', 'POST', { personId: la.id, eventId: eva, receipt: 'A-1', count: 2 }); ok(r.s === 200 && r.j.result.map(t => t.serial).join() === '1,2', 'own Nº per workspace ' + JSON.stringify(r.j));
   const ta = r.j.result;
-  const AW = client(wa); r = await AW('/api/admin/login', 'POST', { user: 'j', password: 'bab-demo-2027' }); ok(r.s === 200, 'super login again ' + JSON.stringify(r.j));
-  r = await AW('/api/admin/state'); ok(r.j.ws?.id === wa && r.j.events.length === 1 && r.j.accounts.some(a => a.user === 'ana') && r.j.accounts.some(a => a.user === 'j'), 'super picks a workspace ' + JSON.stringify(r.j).slice(0, 200));
+  const AW = client(wa); r = await AW('/api/admin/login', 'POST', { user: 'admin', password: 'bab-demo-2027' }); ok(r.s === 200, 'super login again ' + JSON.stringify(r.j));
+  r = await AW('/api/admin/state'); ok(r.j.ws?.id === wa && r.j.events.length === 1 && r.j.accounts.some(a => a.user === 'ana') && r.j.accounts.some(a => a.user === 'admin'), 'super picks a workspace ' + JSON.stringify(r.j).slice(0, 200));
   r = await AW('/api/admin/events', 'POST', { name: 'Extra', date: '2026-12-22', time: '21:00' }); ok(r.s === 200, 'super goes past limits ' + JSON.stringify(r.j));
   if (r.j.result) { r = await AW(`/api/admin/events/${r.j.result.id}`, 'DELETE'); ok(r.s === 200, 'super deletes in workspace'); }
   // templates

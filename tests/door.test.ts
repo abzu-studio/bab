@@ -8,7 +8,7 @@ describe("the door's list", () => {
   });
 });
 
-describe('evento Auto', () => {
+describe('Auto event', () => {
   const evs = [
     { id: 'taller', date: '2026-11-21', time: '10:00' },
     { id: 'cena', date: '2026-12-14', time: '20:30' },

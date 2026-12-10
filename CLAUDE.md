@@ -266,4 +266,4 @@ ticket is on screen. Still with "Reduce motion", `html.quiet` or a hidden page.
 
 See the README. If 8788 is busy, use another port, e.g. **8789**:
 `npm run seed-demo && npm run build && PORT=8789 BAB_DATA=demo-data npx tsx src/server/main.ts`.
-`seed-demo` creates the demo accounts `j` / `bab-demo-2026` (admin) and `puerta` (temporary password printed).
+`seed-demo` creates the demo accounts `admin` / `bab-demo-2026` (admin) and `puerta` (temporary password printed).

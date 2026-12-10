@@ -21,11 +21,11 @@ for (const [name, lots] of people) {
   for (const [ev, receipt, count, bg] of lots) R.issueTickets(db, { personId: person.id, eventId: ev.id, receipt, count, bg }, rand, now);
   out.push(`${name.padEnd(12)} PIN ${pin}  http://localhost:${port}/t/${person.token}`);
 }
-R.redeem(db, db.tickets[4].code, now);
+for (const i of [3, 4, 6]) R.redeem(db, db.tickets[i].code, new Date(now.getTime() - (7 - i) * 60_000));
 R.voidTicket(db, db.tickets[7].code, true, now);
-const admin = R.setupFirstAdmin(db, { user: 'j', name: 'J', password: 'bab-demo-2026' }, rand, hash, now);
+const admin = R.setupFirstAdmin(db, { user: 'admin', name: 'Admin', password: 'bab-demo-2026' }, rand, hash, now);
 const { password: doorPass } = R.createAccount(db, { user: 'puerta', name: 'Puerta', role: 'puerta' }, rand, hash, now);
-out.unshift(`Admin accounts (demo only): j / bab-demo-2026 (admin) · puerta / ${doorPass} (door)`);
+out.unshift(`Admin accounts (demo only): admin / bab-demo-2026 (admin) · puerta / ${doorPass} (door)`);
 // a client of Abzu Studio, with its own workspace, limits, admin, message and a ticket being passed on
 R.workspaces(db);
 const cli = R.createWorkspace(db, { name: 'Casa Aurora', until: '2026-12-31', maxEvents: 3, maxTickets: 200 }, rand, now);
