@@ -1,4 +1,5 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { traveller, useLens } from './glass';
 import { L, setLang, useLang } from './i18n';
 // The Bâb mark: the word "bâb" on the same dot matrix as Adê. Ink dots are the letters;
 // the circumflex is the only lit group, in gold, like the pilot light of the object.
@@ -22,14 +23,37 @@ export function Wordmark({ height = 22, live, boot }: { height?: number; live?: 
   );
 }
 
+/** A row of flat plates with one pressed. The pressed plate travels to the next one; with glass on,
+ *  the row is a clear lens and the plate a tinted one that swells while it crosses. */
+function Plates({ className, label, value, items, pick }: { className: string; label: string; value: string; pick: (v: string) => void;
+  items: { v: string; lang?: string; aria?: string; body: ReactNode }[] }) {
+  const row = useRef<HTMLSpanElement>(null), sel = useRef<HTMLSpanElement>(null);
+  const tr = useMemo(traveller, []);
+  useLens(row, false, 4);
+  useLens(sel, true, 2, tr.swell);
+  useLayoutEffect(() => {
+    const b = row.current?.querySelector<HTMLElement>('[aria-pressed="true"]'), s = sel.current;
+    if (b && s) { s.style.width = `${b.offsetWidth}px`; s.style.transform = `translateX(${b.offsetLeft}px)`; }
+  });
+  const go = (v: string, el: HTMLElement) => {
+    if (v === value) return;
+    const s = sel.current;
+    if (s) tr.go(s.getBoundingClientRect().left, el.getBoundingClientRect().left);
+    pick(v);
+  };
+  return (
+    <span className={className} role="group" aria-label={label} ref={row}>
+      <span className="sel" ref={sel} aria-hidden="true" />
+      {items.map(it => <button key={it.v} className={it.v} lang={it.lang} aria-label={it.aria} aria-pressed={value === it.v} onClick={e => go(it.v, e.currentTarget)}>{it.body}</button>)}
+    </span>
+  );
+}
+
 /** ES / EN: two flat plates like the edition switch; the lit one carries the pilot. */
 export function LangSwitch() {
   const lang = useLang();
-  return (
-    <span className="lgsw" role="group" aria-label={L('Idioma', 'Language')}>
-      {(['es', 'en'] as const).map(l => <button key={l} lang={l} aria-pressed={lang === l} onClick={() => setLang(l)}><i />{l.toUpperCase()}</button>)}
-    </span>
-  );
+  return <Plates className="lgsw" label={L('Idioma', 'Language')} value={lang} pick={v => setLang(v as 'es' | 'en')}
+    items={(['es', 'en'] as const).map(l => ({ v: l, lang: l, body: <><i />{l.toUpperCase()}</> }))} />;
 }
 
 /** Where this web's source code is (AGPL-3.0 §13: whoever uses it over the network can get it).
@@ -78,10 +102,8 @@ export function EdSwitch() {
     try { localStorage.setItem(KEY, e); } catch { /* no storage */ }
     setEd(e);
   };
-  return (
-    <span className="edsw" role="group" aria-label={L('Edición', 'Edition')}>
-      <button className="b" aria-label={L('Edición blanca', 'Light edition')} aria-pressed={ed === 'blanca'} onClick={() => pick('blanca')}><i /></button>
-      <button className="n" aria-label={L('Edición negra', 'Dark edition')} aria-pressed={ed === 'negra'} onClick={() => pick('negra')}><i /></button>
-    </span>
-  );
+  return <Plates className="edsw" label={L('Edición', 'Edition')} value={ed} pick={v => pick(v as Ed)} items={[
+    { v: 'blanca', aria: L('Edición blanca', 'Light edition'), body: <i /> },
+    { v: 'negra', aria: L('Edición negra', 'Dark edition'), body: <i /> },
+  ]} />;
 }

@@ -334,9 +334,9 @@ canvas.holo { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1;
 .scan .c { border-radius: 0 }
 
 /* edition switch: two flat swatches, the lit one carries the pilot */
-.edsw { display: inline-flex; gap: 3px; padding: 3px; background: var(--mod2) }
+.edsw { display: inline-flex; gap: 3px; padding: 3px; background: var(--mod2); position: relative }
 .edsw button { width: 26px; height: 26px; border: 1px solid var(--line); border-radius: 2px; cursor: pointer; display: grid; place-items: center; padding: 0 }
-.edsw button.b { background: #F1F1EF } .edsw button.n { background: #0B0B0C; border-color: #29292D }
+.edsw button.blanca { background: #F1F1EF } .edsw button.negra { background: #0B0B0C; border-color: #29292D }
 .edsw button i { width: 6px; height: 6px; background: transparent }
 .edsw button[aria-pressed="true"] i { background: var(--sig); box-shadow: 0 0 6px var(--sig) }
 .edsw button:focus-visible { outline: 2px solid var(--sig); outline-offset: 1px }
@@ -385,13 +385,25 @@ canvas.holo { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1;
 .sws { display: inline-flex; align-items: center; gap: 8px }
 .srclink { font: 500 11px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--soft); text-decoration: none; padding: 6px 2px }
 .srclink:hover, .srclink:focus-visible { color: var(--ink); text-decoration: underline }
-.lgsw { display: inline-flex; gap: 3px; padding: 3px; background: var(--mod2) }
+.lgsw { display: inline-flex; gap: 3px; padding: 3px; background: var(--mod2); position: relative }
 .lgsw button { height: 26px; min-width: 34px; padding: 0 6px; border: 1px solid var(--line); border-radius: 2px; background: transparent; color: var(--soft); cursor: pointer;
   display: inline-flex; align-items: center; gap: 5px; font: 500 10px var(--f-mono); letter-spacing: .12em }
 .lgsw button i { width: 5px; height: 5px; background: var(--line) }
-.lgsw button[aria-pressed="true"] { background: var(--screen); color: #F2F2F0; border-color: var(--screen) }
+.lgsw button[aria-pressed="true"] { color: #F2F2F0; border-color: transparent }
 .lgsw button[aria-pressed="true"] i { background: var(--sig); box-shadow: 0 0 6px var(--sig) }
 .lgsw button:focus-visible { outline: 2px solid var(--sig); outline-offset: 1px }
+/* the pressed plate travels; with glass on (glass.ts) the row and the plate are lenses painted by Holo */
+.lgsw .sel, .edsw .sel { position: absolute; left: 0; top: 3px; height: 26px; border-radius: 2px; background: var(--screen); pointer-events: none;
+  transition: transform .5s cubic-bezier(.3, 1.35, .5, 1), width .5s cubic-bezier(.3, 1.35, .5, 1) }
+.lgsw button, .edsw button { position: relative }
+.edsw .sel { display: none }
+html.glass .lgsw, html.glass .edsw { background: transparent }
+html.glass .lgsw .sel, html.glass .edsw .sel { display: block; background: transparent }
+html.glass .lgsw button:not([aria-pressed="true"]) { border-color: transparent; color: var(--ink) }
+html.glass .edsw button { background: transparent; border-color: transparent }
+html.glass .edsw button::before { content: ''; grid-area: 1 / 1; width: 14px; height: 14px; border-radius: 1px; box-shadow: inset 0 0 0 1px #8A8A9080 }
+html.glass .edsw button.blanca::before { background: #F1F1EF } html.glass .edsw button.negra::before { background: #0B0B0C }
+html.glass .edsw button i { grid-area: 1 / 1; z-index: 1 }
 
 /* The mark powers up: dots switch on in a sweep, the pilot lights last. */
 .wordmark.boot circle { transform-box: fill-box; transform-origin: center; animation: dotin .38s var(--spring) backwards; animation-delay: calc(var(--i) * 14ms + 150ms) }

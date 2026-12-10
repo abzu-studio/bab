@@ -234,6 +234,11 @@ gold; moves with the phone's tilt or the mouse. Sound (`sound.ts`, "Rubber stamp
 a rubber stamp lands with a dull thump; with the large QR open the dots let go with a tick before the
 stamp. A refusal is a low, muted bell.
 
+Liquid glass (only on controls over the live background): the ES/EN and edition switches register
+lenses (`useLens` in `src/web/glass.ts`, at most 4 on screen) and `Holo.tsx` paints them in the same
+WebGL pass: clear row, the pressed plate tinted with the screen's black, swelling while it travels.
+`html.glass` is set only while the background moves; otherwise the switches stay flat.
+
 Large QR (`QrSheet`): the same ticket, large. Each piece (art, Nº, title, fields, perforation, code,
 QR, stamp) travels from its exact place on the small ticket with a single spring, and returns the same
 way when closing. The QR sits in a window with registration corners and microtext. If redeemed while
