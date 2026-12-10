@@ -7,7 +7,7 @@ jobs:
   title-and-label:
     runs-on: ubuntu-latest
     steps:
-      - name: Title is `area: what changes` and there is exactly one label
+      - name: Title reads 'area: what changes' and there is exactly one label
         env:
           TITLE: ${{ github.event.pull_request.title }}
           LABELS: ${{ join(github.event.pull_request.labels.*.name, ' ') }}
