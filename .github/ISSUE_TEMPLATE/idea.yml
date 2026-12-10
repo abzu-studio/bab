@@ -1,6 +1,6 @@
 name: Idea
 description: A new feature for Bâb
-labels: [idea]
+labels: [feature]
 body:
   - type: textarea
     id: problem

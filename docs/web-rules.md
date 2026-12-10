@@ -78,15 +78,30 @@ Chrome, Noche Boricua, customer identities). Panels, the black screen and the ti
 - CI on every PR: tests, typecheck, build, ESLint, `php -l`, shellcheck, the size budget and the API
   suite against MySQL. Weekly Dependabot.
 - Issue and PR templates; protected `main` (required CI, no force-push); private vulnerability reporting.
-- PR titles and descriptions written for public readers, in English. A versioned release every Monday
-  with notes (SemVer); a release never deploys.
+- Pull request titles read `area: what changes` (for example `door: redeem a group at once`), with
+  the description filled in from the template for public readers, in English, and exactly one label:
+  `feature`, `fix` or `performance`. A versioned release every Monday with notes (SemVer); a release
+  never deploys.
 - Never rewrite published history.
 - Everything public is in English (code, comments, docs, commits, PRs, release notes); the interface
   stays bilingual, Spanish and English.
 
 ## Process
 
-- Every change is tested locally, in the browser and on an emulated phone, before merging; merges go
-  in dependency order.
+- Every change is tested before merging: CI (lint, typecheck, tests, build, size budget, API suite)
+  and a live run of the build in the browser and on an emulated phone. Whoever opens a pull request
+  merges it once that passes, in dependency order, with **rebase** (no merge commits, no squash).
+- Never rewrite history or force-push without the owner's explicit approval.
+- Commit subjects follow the same `area: what changes` form, since they become the release notes.
+- Commits are authored by the project account (`abzu-studio`, its GitHub noreply address), never by
+  a person or a tool.
+- Every change is a generic product feature: no personal names, devices, time zones, paths, hosts or
+  secrets in the repository. Per-instance values live in the server's config outside the web root or
+  are detected at install.
+- Nothing runs when nobody is using the web: no background workers or polling servers; work happens
+  on request, and the only scheduled job is the backup.
+- Any server-level change (web server rules, database schema, scheduled jobs) says in its pull
+  request what it changes and how to undo it.
 - Production only with the owner's explicit OK, and the same for making a repository public.
-- Do the work yourself; hand the owner only the steps that truly need them, batched into one.
+- Do the work yourself; hand the owner only the steps that truly need them (a password or a physical
+  action), batched into one.
