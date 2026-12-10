@@ -21,7 +21,9 @@ npm run build
 
 ## Pull requests
 
-- One per change, with a title that says what it does in one sentence for any reader.
+- One per change, titled `area: what changes` (for example `door: redeem a group at once`), with
+  the template filled in for any reader and exactly one label: `feature`, `fix` or `performance`.
+- Merged with rebase once CI passes and the change was tried live.
 - Tests for every new rule; CI must pass.
 - Interface text in Spanish and English at the same time.
 - If the interface changes, include a screenshot and also try a phone (and "Reduce motion").
