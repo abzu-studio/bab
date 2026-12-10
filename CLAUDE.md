@@ -5,7 +5,8 @@ comments, docs, commits, PRs, release notes) is in English; the interface stays 
 **web**, not an app: never call it an app.
 
 **Abzu Studio web rules**: [docs/web-rules.md](docs/web-rules.md) govern every change (minimum weight,
-nothing hardcoded, every change removes what it replaces, glass only on controls, CI, weekly releases).
+nothing hardcoded, every change removes what it replaces, glass only on controls, CI, weekly releases, pull requests titled `area: what changes` with one
+label and merged with rebase by whoever opened them, commits authored by `abzu-studio`).
 Public repository under the AGPL-3.0: never write operational or customer data here.
 
 ## What it is

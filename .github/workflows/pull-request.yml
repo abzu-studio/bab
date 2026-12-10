@@ -1,0 +1,17 @@
+name: Pull request
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, labeled, unlabeled]
+permissions: {}
+jobs:
+  title-and-label:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Title is `area: what changes` and there is exactly one label
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ' ') }}
+        run: |
+          [[ "$TITLE" =~ ^[a-z0-9-]+:\ [^\ ] ]] || { echo "::error::Title must read 'area: what changes'"; exit 1; }
+          n=0; for l in $LABELS; do case $l in feature|fix|performance) n=$((n+1));; esac; done
+          [ "$n" = 1 ] || { echo "::error::Add exactly one label: feature, fix or performance"; exit 1; }
