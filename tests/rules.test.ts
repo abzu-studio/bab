@@ -59,7 +59,7 @@ describe('issuing', () => {
   });
 });
 
-describe('canje', () => {
+describe('redemption', () => {
   it('a ticket is redeemed only once', () => {
     const { db, pid, evId } = setup();
     const [t] = R.issueTickets(db, { personId: pid, eventId: evId, receipt: 'R', count: 1 }, rand, now);
@@ -190,7 +190,7 @@ describe('voided tickets, offline by Nº, door pairing, log, capacity', () => {
   it('door pairing: the code works once, for 15 minutes, and only for door accounts', () => {
     const db = emptyDb();
     const sha: R.Sha = s => createHash('sha256').update(s).digest('hex');
-    const admin = R.setupFirstAdmin(db, { user: 'j', password: 'contraseña-larga' }, rand, hash, now);
+    const admin = R.setupFirstAdmin(db, { user: 'admin', password: 'contraseña-larga' }, rand, hash, now);
     const door = R.createAccount(db, { user: 'puerta', role: 'puerta' }, rand, hash, now).account;
     expect(() => R.createPair(db, admin.id, 'Norte', rand, sha, now)).toThrow(/puerta/);
     expect(() => R.createPair(db, door.id, '  ', rand, sha, now)).toThrow(/nombre/);
@@ -204,9 +204,9 @@ describe('voided tickets, offline by Nº, door pairing, log, capacity', () => {
   });
   it('the log records who did what and does not grow without limit', () => {
     const db = emptyDb();
-    for (let i = 0; i < R.LOG_KEEP + 5; i++) R.addLog(db, 'J', 'issue', `línea ${i}`, now);
+    for (let i = 0; i < R.LOG_KEEP + 5; i++) R.addLog(db, 'Admin', 'issue', `línea ${i}`, now);
     expect(db.log).toHaveLength(R.LOG_KEEP);
-    expect(db.log!.at(-1)).toMatchObject({ who: 'J', action: 'issue', detail: `línea ${R.LOG_KEEP + 4}` });
+    expect(db.log!.at(-1)).toMatchObject({ who: 'Admin', action: 'issue', detail: `línea ${R.LOG_KEEP + 4}` });
   });
   it("events keep place, capacity and whether they accept other events' tickets; a repeated receipt is detected", () => {
     const { db, pid, evId } = setup();
@@ -239,20 +239,20 @@ describe('events and people', () => {
   });
 });
 
-describe('cuentas del lado admin', () => {
+describe('admin-side accounts', () => {
   const first = () => {
     const db = emptyDb();
-    const a = R.setupFirstAdmin(db, { user: 'J', name: 'J', password: 'una-clave-larga' }, rand, hash, now);
+    const a = R.setupFirstAdmin(db, { user: 'Admin', name: 'Admin', password: 'una-clave-larga' }, rand, hash, now);
     return { db, a };
   };
   it('the first account is admin and can be created only once', () => {
     const { db, a } = first();
     expect(a.role).toBe('admin');
-    expect(a.user).toBe('j');
+    expect(a.user).toBe('admin');
     expect(() => R.setupFirstAdmin(db, { user: 'otra', password: 'una-clave-larga' }, rand, hash, now)).toThrow(/ya tiene cuentas/);
   });
   it('asks for passwords of at least 10 characters', () => {
-    expect(() => R.setupFirstAdmin(emptyDb(), { user: 'j', password: 'corta' }, rand, hash, now)).toThrow(/10 caracteres/);
+    expect(() => R.setupFirstAdmin(emptyDb(), { user: 'admin', password: 'corta' }, rand, hash, now)).toThrow(/10 caracteres/);
   });
   it('temporary passwords have 18 unambiguous characters, in groups of 6', () => {
     const { db } = first();
@@ -274,9 +274,9 @@ describe('cuentas del lado admin', () => {
   });
   it('5 failures lock the account for 15 minutes', () => {
     const { db } = first();
-    for (let i = 0; i < 5; i++) expect(() => R.checkLogin(db, 'j', 'mala-clave-xx', hash, now, equal)).toThrow(/incorrectos/);
-    expect(() => R.checkLogin(db, 'j', 'una-clave-larga', hash, now, equal)).toThrow(/Demasiados/);
-    expect(R.checkLogin(db, 'j', 'una-clave-larga', hash, new Date(now.getTime() + 16 * 60_000), equal).user).toBe('j');
+    for (let i = 0; i < 5; i++) expect(() => R.checkLogin(db, 'admin', 'mala-clave-xx', hash, now, equal)).toThrow(/incorrectos/);
+    expect(() => R.checkLogin(db, 'admin', 'una-clave-larga', hash, now, equal)).toThrow(/Demasiados/);
+    expect(R.checkLogin(db, 'admin', 'una-clave-larga', hash, new Date(now.getTime() + 16 * 60_000), equal).user).toBe('admin');
   });
   it('changing the password closes old sessions (the stamp changes)', () => {
     const { db, a } = first();
@@ -284,7 +284,7 @@ describe('cuentas del lado admin', () => {
     expect(() => R.changeOwnPassword(db, a.id, 'mala', 'otra-clave-larga', rand, hash, equal)).toThrow(/actual/);
     R.changeOwnPassword(db, a.id, 'una-clave-larga', 'otra-clave-larga', rand, hash, equal);
     expect(a.stamp).not.toBe(before);
-    expect(R.checkLogin(db, 'j', 'otra-clave-larga', hash, now, equal).id).toBe(a.id);
+    expect(R.checkLogin(db, 'admin', 'otra-clave-larga', hash, now, equal).id).toBe(a.id);
   });
   it('permissions by role', () => {
     expect(R.can('puerta', 'redeem')).toBe(true);
@@ -336,7 +336,7 @@ describe('workspaces', () => {
   });
   it('earlier admin accounts see every workspace; the rest, their own', () => {
     const { db, w } = two();
-    const sup = R.setupFirstAdmin(db, { user: 'j', name: 'J', password: 'una-clave-larga-1' }, rand, hash, now);
+    const sup = R.setupFirstAdmin(db, { user: 'admin', name: 'Admin', password: 'una-clave-larga-1' }, rand, hash, now);
     const cli = R.inWs(db, w.id, false, d => R.createAccount(d, { user: 'ana', role: 'admin' }, rand, hash, now).account);
     expect(R.isSuper(sup)).toBe(true);
     expect(R.isSuper(cli)).toBe(false);
@@ -423,7 +423,7 @@ describe('workspaces', () => {
   });
 });
 
-describe('plantillas', () => {
+describe('message templates', () => {
   it('Bâb gives one per kind until the workspace saves its own, and there is always a default', () => {
     const db = emptyDb();
     expect(R.defaultTemplate(db, R.WS_MAIN, 'link').id).toBe('base-link');
