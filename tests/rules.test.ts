@@ -52,10 +52,10 @@ describe('issuing', () => {
     expect(() => R.issueTickets(db, { personId: pid, eventId: evId, receipt: 'R', count: 51 }, rand, now)).toThrow(/cantidad/);
     expect(db.tickets).toHaveLength(0);
   });
-  it('an unknown background falls back to Ondas', () => {
+  it('an unknown background falls back to Agua, the default', () => {
     const { db, pid, evId } = setup();
     const [t] = R.issueTickets(db, { personId: pid, eventId: evId, receipt: 'R', count: 1, bg: '<script>' }, rand, now);
-    expect(t.bg).toBe('ondas');
+    expect(t.bg).toBe('agua');
   });
 });
 
@@ -354,17 +354,17 @@ describe('workspaces', () => {
   it('backgrounds: Abzu Studio picks which ones each workspace uses and which its tickets start with', () => {
     const { db, w, ev, p } = two();
     const issue = (bg?: string) => R.inWs(db, w.id, false, d => R.issueTickets(d, { personId: p.id, eventId: ev.id, receipt: 'R1', count: 1, bg }, rand, now))[0];
-    expect(issue().bg).toBe('ondas'); // nothing picked: all, starting with Ondas
+    expect(issue().bg).toBe('agua'); // nothing picked: all, starting with Agua
     R.updateWorkspace(db, w.id, { bgs: ['boricua', 'topo'], bg: 'boricua' });
     expect(R.bgsOf(w)).toEqual(['boricua', 'topo']);
     expect(issue().bg).toBe('boricua');
     expect(issue('topo').bg).toBe('topo');
     expect(() => issue('ondas')).toThrow(/no está disponible/);
-    // the Ondas ticket issued before keeps it, but it cannot get one that is not allowed
+    // the Agua ticket issued before keeps it, but it cannot get one that is not allowed
     const first = R.wsPart(db, w.id, false).tickets[0];
-    expect(first.bg).toBe('ondas');
+    expect(first.bg).toBe('agua');
     expect(() => R.inWs(db, w.id, false, d => R.updateTicket(d, first.code, { bg: 'anillos' }))).toThrow(/no está disponible/);
-    R.inWs(db, w.id, false, d => R.updateTicket(d, first.code, { bg: 'ondas' }));
+    R.inWs(db, w.id, false, d => R.updateTicket(d, first.code, { bg: 'agua' }));
     // removing the default falls back to the first one left; all = no restriction
     R.updateWorkspace(db, w.id, { bgs: ['topo'] });
     expect(R.bgOf(w)).toBe('topo');
@@ -387,7 +387,7 @@ describe('workspaces', () => {
     // back to the ones for everyone: null again, and the default leaves with the identity
     R.updateWorkspace(db, w.id, { bgs: R.bgsOf(w).filter(b => b !== 'ejemplo') });
     expect(w.bgs).toBeNull();
-    expect(R.bgOf(w)).toBe('ondas');
+    expect(R.bgOf(w)).toBe('agua');
   });
   it('page background: Abzu Studio sets it per workspace and its people and links see it', () => {
     const { db, w, ev, p } = two();

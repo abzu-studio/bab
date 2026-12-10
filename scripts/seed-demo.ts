@@ -13,9 +13,9 @@ const fiesta = R.createEvent(db, { name: 'Fiesta Noche boricua', date: '2026-12-
 const taller = R.createEvent(db, { name: 'Taller de cerámica', date: '2026-11-21', time: '10:00', place: 'Taller Abzu' }, rand, now);
 const port = process.env.PORT || '8788';
 const out: string[] = [];
-const people = [['Lucía Mora', [[gala, 'R-0412', 1, 'ondas'], [fiesta, 'R-0412', 2, 'boricua'], [taller, 'R-0415', 1, 'guilloche']]],
-  ['Andrés Pita', [[gala, 'R-0413', 1, 'topo'], [fiesta, 'R-0413', 1, 'boricua']]],
-  ['Carmen Ruiz', [[taller, 'R-0414', 2, 'estrellas']]]] as const;
+const people = [['Lucía Mora', [[gala, 'R-0412', 1, 'agua'], [fiesta, 'R-0412', 2, 'boricua'], [taller, 'R-0415', 1, 'lamina']]],
+  ['Andrés Pita', [[gala, 'R-0413', 1, 'marquesina'], [fiesta, 'R-0413', 1, 'boricua']]],
+  ['Carmen Ruiz', [[taller, 'R-0414', 2, 'agua']]]] as const;
 for (const [name, lots] of people) {
   const { person, pin } = R.createPerson(db, { name }, rand, hash, now);
   for (const [ev, receipt, count, bg] of lots) R.issueTickets(db, { personId: person.id, eventId: ev.id, receipt, count, bg }, rand, now);
@@ -32,7 +32,7 @@ const cli = R.createWorkspace(db, { name: 'Casa Aurora', until: '2026-12-31', ma
 const aurora = R.inWs(db, cli.id, false, d => {
   const ev = R.createEvent(d, { name: 'Boda Aurora & Leo', date: '2026-12-05', time: '18:00', place: 'Hacienda Aurora, Cayey', capacity: 150 }, rand, now);
   const { person, pin } = R.createPerson(d, { name: 'Marta Vidal' }, rand, hash, now);
-  const tk = R.issueTickets(d, { personId: person.id, eventId: ev.id, receipt: 'AU-0001', count: 4, bg: 'anillos' }, rand, now);
+  const tk = R.issueTickets(d, { personId: person.id, eventId: ev.id, receipt: 'AU-0001', count: 4, bg: 'marquesina' }, rand, now);
   R.shareTicket(d, person.id, tk[1].code, true, rand);
   R.passTicket(d, person.id, tk[2].code, true, rand);
   R.createTemplate(d, { kind: 'link', name: 'Boda', body: '¡Hola, {nombre}! Aquí tienes tus tickets para la boda de Aurora & Leo: {enlace}\n{eventos}' }, rand, now);

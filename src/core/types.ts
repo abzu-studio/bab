@@ -3,7 +3,7 @@
 import { IDENTITIES } from './identities';
 
 /** Bâb's own backgrounds, for everyone. A client's own identity (core/identities.ts) adds its id to these. */
-export const BG_PUBLIC = ['ondas', 'boricua', 'guilloche', 'topo', 'estrellas', 'truchet', 'anillos'] as const;
+export const BG_PUBLIC = ['agua', 'marquesina', 'lamina', 'ondas', 'boricua', 'guilloche', 'topo', 'estrellas', 'truchet', 'anillos'] as const;
 export type BgId = string;
 /** The exclusive ones (a client's own identity) only reach a workspace when Abzu Studio gives them to it, never through «all». */
 export const bgOwn = (): BgId[] => IDENTITIES.map(i => i.id);

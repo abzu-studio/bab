@@ -11,7 +11,7 @@ declare(strict_types=1);
 const BAB_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no 0/O or 1/I/L
 // the backgrounds for everyone, then the exclusive ones (a client's own identity): those only reach a workspace that
 // Abzu Studio gives them to, never through «all» (NULL)
-const BAB_BG_PUBLIC = ['ondas', 'boricua', 'guilloche', 'topo', 'estrellas', 'truchet', 'anillos'];
+const BAB_BG_PUBLIC = ['agua', 'marquesina', 'lamina', 'ondas', 'boricua', 'guilloche', 'topo', 'estrellas', 'truchet', 'anillos'];
 const BAB_ROLES = ['admin', 'editor', 'puerta'];
 const BAB_MAX_FAILS = 5;
 const BAB_LOCK_MIN = 15;
