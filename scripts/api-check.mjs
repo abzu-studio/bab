@@ -35,7 +35,7 @@ const lu = r.j.result;
 r = await A('/api/admin/people', 'POST', { name: 'lucía mora' }); ok(r.s === 409 && r.j.error === 'person_exists', 'dup person');
 r = await A('/api/admin/issue', 'POST', { personId: lu.id, eventId: ev, receipt: 'R-1', count: 3, bg: 'boricua' }); ok(r.s === 200 && r.j.result.length === 3 && r.j.result[2].serial === 3 && /^BB-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/.test(r.j.result[0].code), 'issue');
 const tks = r.j.result;
-r = await A('/api/admin/issue', 'POST', { personId: lu.id, eventId: ev2, receipt: 'R-2', count: 1, bg: 'nope' }); ok(r.j.result[0].bg === 'ondas' && r.j.result[0].serial === 4, 'issue default bg');
+r = await A('/api/admin/issue', 'POST', { personId: lu.id, eventId: ev2, receipt: 'R-2', count: 1, bg: 'nope' }); ok(r.j.result[0].bg === 'agua' && r.j.result[0].serial === 4, 'issue default bg');
 const other = r.j.result[0];
 r = await A('/api/admin/issue', 'POST', { personId: lu.id, eventId: ev, receipt: 'R-1', count: 51 }); ok(r.j.error === 'count', 'count');
 r = await A(`/api/admin/events/${ev}`, 'DELETE'); ok(r.s === 409 && r.j.error === 'event_has_tickets', 'del event with tickets');
@@ -258,7 +258,7 @@ r = await A('/api/admin/state'); ok(r.j.people[0].locked === true, 'admin sees l
   r = await A(`/api/admin/workspaces/${wv}`, 'DELETE'); ok(r.s === 200, 'delete empty ws');
   r = await A('/api/admin/state'); ok(!r.j.workspaces.some(w => w.id === wv) && r.j.workspaces.find(w => w.id === wa)?.tickets === 2 && r.j.workspaces.find(w => w.id === wa)?.accounts === 2, 'ws list ' + JSON.stringify(r.j.workspaces));
   // backgrounds each workspace may use
-  r = await C('/api/admin/state'); ok(r.j.ws.bgs?.length === 7 && r.j.ws.bg === 'ondas', 'all backgrounds by default ' + JSON.stringify(r.j.ws));
+  r = await C('/api/admin/state'); ok(r.j.ws.bgs?.length === 10 && r.j.ws.bg === 'agua', 'all backgrounds by default ' + JSON.stringify(r.j.ws));
   r = await C(`/api/admin/workspaces/${wa}`, 'PATCH', { bgs: ['topo'] }); ok(r.s === 403, 'client cannot pick its backgrounds');
   r = await A(`/api/admin/workspaces/${wa}`, 'PATCH', { bgs: [] }); ok(r.s === 400 && r.j.error === 'ws_bgs', 'at least one background');
   r = await A(`/api/admin/workspaces/${wa}`, 'PATCH', { bgs: ['topo', 'nope'] }); ok(r.s === 400 && r.j.error === 'ws_bgs', 'unknown background');
@@ -299,12 +299,12 @@ r = await A('/api/admin/state'); ok(r.j.people[0].locked === true, 'admin sees l
   r = await A(`/api/admin/workspaces/${wa}`, 'PATCH', { live: false }); ok(r.s === 200 && r.j.result.live === false, 'workspace default still ' + JSON.stringify(r.j.result));
   r = await C('/api/admin/issue', 'POST', { personId: la.id, eventId: eva, receipt: 'A-7', count: 1, bg: 'boricua' }); ok(r.s === 200 && r.j.result[0].live === false, 'issue follows the workspace');
   r = await A(`/api/admin/workspaces/${wa}`, 'PATCH', { live: null }); ok(r.s === 200 && r.j.result.live === true, 'workspace default back on');
-  r = await C(`/api/admin/tickets/${ta[0].code}`, 'PATCH', { bg: 'ondas' }); ok(r.s === 200 && r.j.result.bg === 'ondas', 'issued ticket keeps its background ' + JSON.stringify(r.j));
+  r = await C(`/api/admin/tickets/${ta[0].code}`, 'PATCH', { bg: 'agua' }); ok(r.s === 200 && r.j.result.bg === 'agua', 'issued ticket keeps its background ' + JSON.stringify(r.j));
   r = await C(`/api/admin/tickets/${ta[0].code}`, 'PATCH', { bg: 'anillos' }); ok(r.s === 400 && r.j.error === 'bg_off', 'cannot move to a background not allowed');
   r = await A(`/api/admin/workspaces/${wa}`, 'PATCH', { bgs: ['topo'] }); ok(r.s === 200 && r.j.result.bg === null, 'default leaves with its background');
   r = await C('/api/admin/state'); ok(r.j.ws.bgs.join() === 'topo' && r.j.ws.bg === 'topo', 'one background ' + JSON.stringify(r.j.ws));
   r = await A(`/api/admin/workspaces/${wa}`, 'PATCH', { bgs: null }); ok(r.s === 200 && r.j.result.bgs === null, 'all backgrounds again');
-  r = await A('/api/admin/state'); ok(r.j.ws.bgs.length === 7 && r.j.workspaces.find(w => w.id === wa)?.bgs === null, 'abzu keeps all backgrounds');
+  r = await A('/api/admin/state'); ok(r.j.ws.bgs.length === 10 && r.j.workspaces.find(w => w.id === wa)?.bgs === null, 'abzu keeps all backgrounds');
   r = await A('/api/admin/workspaces', 'POST', { name: 'Fondos', bgs: ['anillos'], bg: 'anillos' }); ok(r.s === 200 && r.j.result.ws.bgs?.join() === 'anillos' && r.j.result.ws.bg === 'anillos', 'new workspace with backgrounds ' + JSON.stringify(r.j));
   if (r.j.result) await A(`/api/admin/workspaces/${r.j.result.ws.id}`, 'DELETE');
   r = await A('/api/admin/accounts', 'POST', { user: 'socio', name: 'Socio', role: 'editor', super: true }); ok(r.s === 200 && r.j.result.role === 'admin', 'super account ' + JSON.stringify(r.j));

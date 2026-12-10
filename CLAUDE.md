@@ -249,8 +249,19 @@ two-swatch switch (admin and the person's page) pins one, remembered in that bro
 follows the edition: white paper in white, black card in black (`--tk-*` tokens in `styles.css`); the
 Nº plate is always a black screen and Noche Boricua is indigo in both.
 
-Backgrounds (picked per ticket): Ondas, Noche Boricua, Guilloché, Relieve, Constelación, Laberinto,
-Gota. All are drawn from the code, so no two are alike.
+Backgrounds (picked per ticket): Agua, Marquesina, Lámina (Bâb's own tickets, the first is the
+default), Ondas, Noche Boricua, Guilloché, Relieve, Constelación, Laberinto, Gota. All are drawn from
+the code, so no two are alike.
+
+**Bâb's own tickets** (`src/web/screens.ts`, J 2026-12-10, the product's commercial default; client
+identities are no design basis): one grid of dots per ticket with abzustudio.com's abzu water (gold
+only on a thin crest), the Nº and the mark set in Bâb's dot face (`src/web/dots.ts`, lowercase on the
+mark's 5×8 matrix, leading zeros unlit) and a round liquid-glass key that opens the big QR (painted in
+the art, not shown in the big QR). «Agua»: black LED screen + paper. «Marquesina»: the event's name lit
+on the screen like abzustudio.com's hero (title hidden in the body). «Lámina»: big Nº on paper with the
+water as halftone. Drawn at 360 logical px ×2; dots batched into one path per tone, the water's fixed
+sines cached per grid and only cells whose tone changed are repainted (~9 ms a frame with the CPU 6×
+slower, Noche Boricua ~40).
 
 **Noche Boricua** (same name in ES and EN) is a special edition and an **exception**: Puerto Rico
 themed with its own palettes, but the art stays Abzu's dithered pixel art (no vector illustration). It
@@ -264,7 +275,7 @@ scene's own palette (median cut of a reference painting + `PAL_ADD` accents). Ru
 
 **Live scene**: each ticket carries `live` (chosen when issuing, changed on the ticket's row; missing =
 yes) and each workspace its default (`workspaces.live`, null = yes). Only backgrounds with motion move
-(`canMove` in `art.ts`, today only Noche Boricua), at about 12 frames per second and only while the
+(`canMove` in `art.ts`: Bâb's own tickets and Noche Boricua), at about 12 frames per second and only while the
 ticket is on screen. Still with "Reduce motion", `html.quiet` or a hidden page.
 
 ## Local development

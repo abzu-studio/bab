@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import qrcode from 'qrcode-generator';
-import { canMove, drawBg, drawFlag } from './art';
+import { artRatio, canMove, drawBg, drawFlag } from './art';
 import { IDS } from './identities';
 import { fDate, hhmm, pad4 } from './api';
 import { useEd } from './brand';
@@ -14,6 +14,10 @@ export interface TicketData {
 }
 
 /** Editions: a background that brings its own ticket stock and tag (Noche Boricua; a client's own identity). */
+/** Bâb's own tickets: the Nº (and on «Marquesina», the event's name) is set in the art's own dots. */
+const OWN = new Set(['agua', 'marquesina', 'lamina']);
+const look = (bg: string) => (OWN.has(bg) ? `ly-${bg}` : undefined);
+
 const EDITION: Record<string, { cls: string; tag: () => string }> = {
   boricua: { cls: 'ed-pr', tag: () => L('Edición especial', 'Special edition') },
 };
@@ -21,19 +25,20 @@ for (const i of IDS) EDITION[i.id] = { cls: `ed-${i.id}`, tag: () => (i.tag ? L(
 
 /** The ticket's art. With «Escena viva» on (and a background that moves), it plays while on screen, about
  *  12 frames a second; still with reduced motion, on a phone that went quiet, or with the page hidden. */
-function useArt(cv: RefObject<HTMLCanvasElement | null>, t: TicketData, ed: string) {
+function useArt(cv: RefObject<HTMLCanvasElement | null>, t: TicketData, ed: string, key = true) {
   const live = t.live !== false && canMove(t.bg);
   useEffect(() => {
     const el = cv.current;
     if (!el) return;
-    drawBg(el, t.code, t.bg, 0);
+    const info = { serial: t.serial, name: t.event.name, key };
+    drawBg(el, t.code, t.bg, 0, info);
     if (!live) return;
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     let seen = false, raf = 0, last = 0;
     const loop = (now: number) => {
       raf = 0;
       if (!seen || document.hidden || still.matches || document.documentElement.classList.contains('quiet')) return;
-      if (now - last >= 80) { last = now; drawBg(el, t.code, t.bg, now / 1000); }
+      if (now - last >= 80) { last = now; drawBg(el, t.code, t.bg, now / 1000, info); }
       raf = requestAnimationFrame(loop);
     };
     const go = () => { if (!raf) raf = requestAnimationFrame(loop); };
@@ -42,7 +47,7 @@ function useArt(cv: RefObject<HTMLCanvasElement | null>, t: TicketData, ed: stri
     const vis = () => { if (!document.hidden) go(); };
     document.addEventListener('visibilitychange', vis);
     return () => { io.disconnect(); document.removeEventListener('visibilitychange', vis); if (raf) cancelAnimationFrame(raf); };
-  }, [cv, t.code, t.bg, live, ed]);
+  }, [cv, t.code, t.bg, t.serial, t.event.name, live, ed, key]);
 }
 
 /** The QR in Bâb's dots: round modules, and the three finder squares drawn as rings. */
@@ -104,7 +109,7 @@ export function Ticket({ t, onOpen: tap, k, moved }: { t: TicketData; onOpen?: (
   }, [used]);
 
   const open = (e: React.SyntheticEvent<HTMLElement>) => onOpen?.(e.currentTarget);
-  const cls = ['tk', edn?.cls, used && 'used', used && settled && 'settled', flash && 'flash', off && 'void'].filter(Boolean).join(' ');
+  const cls = ['tk', edn?.cls, look(t.bg), used && 'used', used && settled && 'settled', flash && 'flash', off && 'void'].filter(Boolean).join(' ');
   const state = off ? L('anulado', 'void') : used ? L('canjeado', 'redeemed') : L('válido', 'valid');
   return (
     <article ref={root} data-code={t.code} className={cls + (onOpen ? ' tap' : '')} style={k === undefined ? undefined : { '--k': k } as CSSProperties} aria-label={`Ticket ${pad4(t.serial)} · ${t.event.name} · ${state}`}
@@ -112,7 +117,7 @@ export function Ticket({ t, onOpen: tap, k, moved }: { t: TicketData; onOpen?: (
         onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(e); } } } : {})}>
       <div className="tk-main">
         <canvas className="bg" ref={bgRef} />
-        <div className="tk-serial"><small>Nº</small>{pad4(t.serial)}</div>
+        {!OWN.has(t.bg) && <div className="tk-serial"><small>Nº</small>{pad4(t.serial)}</div>}
         <div className="tk-body">
           <div className="t">{t.event.name}{edn && <span className="ed">{edn.tag()}</span>}</div>
           <div className={`kv${moved ? ' moved' : ''}`}><span>{moved ? L('Cambió la hora', 'New time') : L('Fecha · hora', 'Date · time')}</span><b>{fDate(t.event.date)} · {t.event.time || '—'}</b></div>
@@ -183,7 +188,7 @@ export function QrSheet({ t, from, onClose }: { t: TicketData; from: HTMLElement
   const ctl = useRef<{ close: () => void; redeem: () => void } | null>(null);
   const micro = `BÂB · ${t.code} · Nº ${pad4(t.serial)} · ${t.receipt ?? t.event.name} · `.repeat(6);
 
-  useArt(art, t, ed);
+  useArt(art, t, ed, false);
 
   useLayoutEffect(() => {
     const ov = root.current!;
@@ -194,7 +199,7 @@ export function QrSheet({ t, from, onClose }: { t: TicketData; from: HTMLElement
 
     function layout(): Rects {
       const W = innerWidth, H = innerHeight;
-      const cw = Math.min(W - 32, 380), cx = (W - cw) / 2, artH = Math.round(cw * .36);
+      const cw = Math.min(W - 32, 380), cx = (W - cw) / 2, artH = Math.round(cw * artRatio(t.bg));
       const sz = (k: Part) => { const e = els[k]; return e ? { w: e.offsetWidth, h: e.offsetHeight } : { w: 0, h: 0 }; };
       const ser = sz('ser'), ttl = sz('ttl'), kvd = sz('kvd'), kvr = sz('kvr'), cb = sz('codeb'), close = sz('close'), st = sz('stamp');
       // the QR window takes what is left of the screen, up to the card's width
@@ -327,11 +332,11 @@ export function QrSheet({ t, from, onClose }: { t: TicketData; from: HTMLElement
   useEffect(() => { if (used && !was.current) ctl.current?.redeem(); was.current = used; }, [used]);
 
   return (
-    <div ref={root} className={`qs${used ? ' used' : ''}${edn ? ` ${edn.cls}` : ''}`} role="dialog" aria-modal="true" aria-label={`${L('QR del ticket', 'Ticket QR')} ${pad4(t.serial)}`}>
+    <div ref={root} className={`qs${used ? ' used' : ''}${edn ? ` ${edn.cls}` : ''}${OWN.has(t.bg) ? ` ly-${t.bg}` : ''}`} role="dialog" aria-modal="true" aria-label={`${L('QR del ticket', 'Ticket QR')} ${pad4(t.serial)}`}>
       <div className="qs-dim" onClick={() => ctl.current?.close()} />
       <div className="qs-p qs-card" />
       <canvas className="qs-p qs-art bg" ref={art} />
-      <div className="qs-p qs-ser tk-serial"><small>Nº</small>{pad4(t.serial)}</div>
+      {!OWN.has(t.bg) && <div className="qs-p qs-ser tk-serial"><small>Nº</small>{pad4(t.serial)}</div>}
       <div className="qs-p qs-ttl">{t.event.name}{edn && <span className="ed">{edn.tag()}</span>}</div>
       <div className="qs-p qs-kvd kv"><span>{L('Fecha · hora', 'Date · time')}</span><b>{fDate(t.event.date)} · {t.event.time || '—'}</b></div>
       {t.receipt && <div className="qs-p qs-kvr kv"><span>{L('Recibo', 'Receipt')}</span><b>{t.receipt}</b></div>}

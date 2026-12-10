@@ -1,12 +1,11 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { traveller, useLens } from './glass';
+import { MARK } from './dots';
 import { L, setLang, useLang } from './i18n';
 // The Bâb mark: the word "bâb" on the same dot matrix as Adê. Ink dots are the letters;
 // the circumflex is the only lit group, in gold, like the pilot light of the object.
-const B = ['#....', '#....', '#....', '####.', '#...#', '#...#', '#...#', '####.'];
-const A = ['..^..', '.^.^.', '.....', '.###.', '....#', '.####', '#...#', '.####'];
 const COLS = 5, ROWS = 8, GAP = 1;
-const DOTS = [B, A, B].flatMap((rows, li) => rows.flatMap((row, y) => [...row].map((c, x) => ({ x: li * (COLS + GAP) + x, y, c })))).filter(d => d.c !== '.');
+const DOTS = MARK.flatMap((rows, li) => rows.flatMap((row, y) => [...row].map((c, x) => ({ x: li * (COLS + GAP) + x, y, c })))).filter(d => d.c !== '.');
 
 // boot order: the letters light up in a sweep from the left, dot by dot, and the circumflex last
 const BOOT = DOTS.map((d, i) => (d.c === '^' ? 60 : d.x * 2.4 + d.y * .9 + ((i * 7919) % 5) * .6));

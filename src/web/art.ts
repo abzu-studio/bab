@@ -2,9 +2,8 @@
 // Every background is drawn from a seed of the ticket code, so no two tickets look alike.
 import { render as renderNB, pick as pickNB } from './boricua';
 import { IDS, identityArt } from './identities';
-/* seeded randomness: every code draws its own ticket */
-function seed(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
-const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
+import { BAYER, seed } from './dots';
+import { ART_H, drawAgua, drawLamina, drawMarquesina } from './screens';
 const dark=()=>getComputedStyle(document.documentElement).getPropertyValue('--abzu').trim();
 /* the paper the art is printed on: black card in «negra», white paper in «blanca» */
 const ground=()=>getComputedStyle(document.documentElement).getPropertyValue('--tk-art').trim()||'#000000';
@@ -89,6 +88,10 @@ function drawRings(cv,code){ // dot-matrix ripples, like a drop in the abzu
   }
 }
 const STYLES=[
+  /* Bâb's own tickets (screens.ts): the default is the first */
+  {id:'agua',name:'Agua',fn:drawAgua,live:true},
+  {id:'marquesina',name:'Marquesina',fn:drawMarquesina,live:true},
+  {id:'lamina',name:'Lámina',fn:drawLamina,live:true},
   {id:'ondas',name:'Ondas',fn:drawWave},
   {id:'guilloche',name:'Guilloché',fn:drawGuilloche},
   {id:'topo',name:'Relieve',fn:drawTopo},
@@ -97,10 +100,13 @@ const STYLES=[
   {id:'anillos',name:'Gota',fn:drawRings},
 ];
 /* Noche Boricua · special edition: six Puerto Rico scenes (boricua.ts); each ticket gets one at random, fixed by its code */
-STYLES.splice(1,0,{id:'boricua',name:'Noche Boricua',fn:(cv,code,t)=>{cv.classList.add('px');renderNB(cv,code,pickNB(code),t||0)},live:true});
+STYLES.splice(4,0,{id:'boricua',name:'Noche Boricua',fn:(cv,code,t)=>{cv.classList.add('px');renderNB(cv,code,pickNB(code),t||0)},live:true});
 /* exclusive identities: a client's own, given to a workspace only by Abzu Studio (core/identities.ts) */
 for(const i of IDS){const draw=identityArt(i.id);STYLES.push({id:i.id,name:i.name,en:i.en,fn:(cv,code,t)=>draw(cv,code,t||0),live:true,own:true})}
-function drawBg(cv,code,st,t=0){(STYLES.find(s=>s.id===st)||STYLES[0]).fn(cv,code,t)}
+/** `info` (Nº, event name, whether to draw the glass key) is read only by Bâb's own tickets. */
+function drawBg(cv,code,st,t=0,info={serial:27,name:'Noche de jazz'}){(STYLES.find(s=>s.id===st)||STYLES[0]).fn(cv,code,t,info)}
+/** Height over width of a background's art: Bâb's own tickets are taller screens. */
+const artRatio=st=>ART_H[st]?ART_H[st]/360:118/320;
 /** Backgrounds that move when the ticket has «Escena viva» on. */
 const canMove=st=>!!STYLES.find(s=>s.id===st)?.live;
 function hex(h){h=h.replace('#','');return[0,2,4].map(i=>parseInt(h.substr(i,2),16))}
@@ -108,6 +114,6 @@ function drawFlag(cv){const x=cv.getContext('2d');for(let j=0;j<10;j++)for(let i
   const tri=i<=8.6*(1-Math.abs(j-4.5)/5)+.2,st=tri&&((i===2||i===3)&&(j===4||j===5)||i===3&&(j===3||j===6)||i===1&&j===4||i===4&&j===4);
   x.fillStyle=st?'#FFFFFF':tri?'#0050F0':(Math.floor(j/2)%2?'#FFFFFF':'#E8322A');x.fillRect(i,j,1,1)}}
 const swatch=code=>{const r=seed(code);return `hsl(${215+r()*30} 70% ${45+r()*15}%)`};
-const EN_BG = { ondas: 'Waves', boricua: 'Noche Boricua', guilloche: 'Guilloché', topo: 'Relief', estrellas: 'Constellation', truchet: 'Maze', anillos: 'Drop' };
+const EN_BG = { agua: 'Water', marquesina: 'Marquee', lamina: 'Print', ondas: 'Waves', boricua: 'Noche Boricua', guilloche: 'Guilloché', topo: 'Relief', estrellas: 'Constellation', truchet: 'Maze', anillos: 'Drop' };
 export const BACKGROUNDS = STYLES.map(s => ({ id: s.id, name: s.name, en: EN_BG[s.id] ?? s.en ?? s.name, own: !!s.own }));
-export { drawBg, canMove, drawFlag, seed, swatch };
+export { drawBg, canMove, artRatio, drawFlag, swatch };

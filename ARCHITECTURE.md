@@ -27,6 +27,7 @@ browser (React 19 + Vite)                  server (same API in both)
   `backup.php` dumps the database, `wallet.php` signs Apple Wallet passes.
 - **`src/web`**: the interface. `Person.tsx` (person), `Admin.tsx` (admin), `Door.tsx` (door),
   `Ticket.tsx` (the ticket and its large QR), `art.ts`/`boricua.ts` (generative backgrounds),
+  `screens.ts`/`dots.ts` (Bâb's own tickets: abzu water, dot face and glass key),
   `backdrop.ts` (shared engine for live backgrounds), `offline.ts` (the door's copy), `i18n.ts`.
 - **`identities/`**: customer identities (own ticket art, edition and page background), kept outside
   the public repository and loaded at build time. Format in [identities/README.md](identities/README.md).
