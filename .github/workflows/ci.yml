@@ -32,7 +32,7 @@ jobs:
           BAB_IDENTITIES=tests/fixtures/identities BAB_SETUP_CODE=ci-setup-code BAB_DATA="$(mktemp -d)" PORT=8791 npx tsx src/server/main.ts &
           for _ in $(seq 50); do curl -s http://127.0.0.1:8791/api/health >/dev/null && break; sleep 0.2; done
           node scripts/api-check.mjs http://127.0.0.1:8791 ci-setup-code
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: dist, path: dist, retention-days: 3 }
 
   php:
