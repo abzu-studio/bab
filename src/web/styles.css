@@ -1,0 +1,934 @@
+/* Bâb · Abzu Studio's "Aparato" style: flat modules, a black dot screen, keys with a pilot light. */
+:root {
+  --bg: #F1F1EF; --mod: #FFFFFF; --mod2: #E7E7E4; --ink: #141415; --soft: #7B7B80; --line: #DEDEDA;
+  --sig: #F2A900; --sig-ink: #141415; --sig-line: #9A6B00; --abzu: #2152C8;
+  --ok: #12C2B2; --used: #E5336E;
+  --screen: #141415;
+  --f-ui: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --f-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --f-dot: "Doto", "Geist Mono Variable", ui-monospace, monospace;
+  --spring: cubic-bezier(0.3, 1.6, 0.5, 1);
+  color-scheme: light;
+  --tk: #FFFFFF; --tk-ink: #141415; --tk-soft: #7B7B80; --tk-perf: #D2D2CD; --tk-dot: #141415; --tk-fin: #9A6B00; --tk-adm: #9A6B00; --tk-art: #FFFFFF;
+  --tk-frame: #F4F4F1; --tk-frame-line: #E2E2DE; --tk-micro: #A6A6A0; --tk-stamp-bg: rgba(255, 255, 255, .82); --tk-used: opacity(.45); --tk-edge: #DEDEDA; --tk-drop: rgba(20, 20, 21, .08); --ov-dim: rgba(20, 20, 21, .26);
+}
+/* Two editions like Adê: blanca and negra. By default it follows the device; the switch fixes one. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-ed="blanca"]) {
+    --bg: #0B0B0C; --mod: #161618; --mod2: #202023; --ink: #F2F2F0; --soft: #8A8A90; --line: #29292D;
+    --sig-line: #F2A900; --abzu: #4C7DFF; --screen: #000; color-scheme: dark;
+    --tk: #141415; --tk-ink: #F2F2F0; --tk-soft: #8A8A90; --tk-perf: #3A3A3F; --tk-dot: #F2F2F0; --tk-fin: #F2A900; --tk-adm: #F2A900; --tk-art: #000000;
+    --tk-frame: #0B0B0C; --tk-frame-line: #26262A; --tk-micro: #55555C; --tk-stamp-bg: rgba(0, 0, 0, .6); --tk-used: brightness(.55); --tk-edge: #29292D; --tk-drop: transparent; --ov-dim: rgba(8, 8, 10, .62);
+  }
+}
+:root[data-ed="negra"] {
+  --bg: #0B0B0C; --mod: #161618; --mod2: #202023; --ink: #F2F2F0; --soft: #8A8A90; --line: #29292D;
+  --sig-line: #F2A900; --abzu: #4C7DFF; --screen: #000; color-scheme: dark;
+  --tk: #141415; --tk-ink: #F2F2F0; --tk-soft: #8A8A90; --tk-perf: #3A3A3F; --tk-dot: #F2F2F0; --tk-fin: #F2A900; --tk-adm: #F2A900; --tk-art: #000000;
+  --tk-frame: #0B0B0C; --tk-frame-line: #26262A; --tk-micro: #55555C; --tk-stamp-bg: rgba(0, 0, 0, .6); --tk-used: brightness(.55); --tk-edge: #29292D; --tk-drop: transparent; --ov-dim: rgba(8, 8, 10, .62);
+}
+:root[data-ed="blanca"] { color-scheme: light }
+* { box-sizing: border-box }
+html, body { margin: 0 }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 14px; -webkit-font-smoothing: antialiased;
+  padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(40px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+button, input, select { font: inherit; color: inherit }
+.wordmark { display: block }
+.wordmark .hat { filter: drop-shadow(0 0 2px rgba(242, 169, 0, .6)) }
+
+/* shells */
+.wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap }
+.top .left { display: flex; align-items: center; gap: 12px }
+.tag { font: 500 11px var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--soft) }
+.live { display: inline-flex; align-items: center; gap: 6px; font: 500 10px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--soft) }
+.live i { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); animation: pulse 1.6s infinite }
+.live.off i { background: var(--used); animation: none }
+@keyframes pulse { 50% { opacity: .25 } }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start }
+@media (max-width: 960px) { .grid { grid-template-columns: minmax(0, 1fr) } }
+.col { display: flex; flex-direction: column; gap: 20px; min-width: 0 }
+.mod { background: var(--mod); border: 1px solid var(--line); border-radius: 18px; padding: 18px; min-width: 0 }
+.mod h2 { margin: 0; font: 500 12px var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--soft) }
+.modhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap }
+
+/* screen */
+.screen { background: var(--screen); color: #F2F2F0; border-radius: 12px; padding: 14px 16px; display: flex; gap: 24px; flex-wrap: wrap }
+.screen div { display: flex; flex-direction: column; gap: 2px }
+.screen span { font: 500 10px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: #8A8A90 }
+.screen strong { font: 900 32px/1 var(--f-dot); font-variant-numeric: tabular-nums }
+.screen .g { color: var(--sig) }
+
+/* keys */
+.key { font: 500 13px var(--f-ui); height: 38px; padding: 0 14px 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--mod2); color: var(--ink);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: transform .25s var(--spring); white-space: nowrap }
+.key:active { transform: scale(.96) }
+.key:focus-visible, .chip:focus-visible, .fld input:focus-visible, .fld select:focus-visible, .cell select:focus-visible { outline: 2px solid var(--sig); outline-offset: 2px }
+.key:disabled { opacity: .45; cursor: default }
+.key .led { width: 7px; height: 7px; border-radius: 50%; background: var(--soft); opacity: .5 }
+.key.go { background: var(--sig); color: var(--sig-ink); border-color: var(--sig) }
+.key.go .led { background: #141415; opacity: 1 }
+.key.undo .led, .key.warn .led { background: var(--used); opacity: 1 }
+.key.warn { border-color: var(--used); color: var(--used); background: transparent }
+.key.sm { height: 32px; font-size: 12px; padding: 0 10px 0 9px; border-radius: 10px }
+
+.filters { display: flex; gap: 6px; flex-wrap: wrap }
+.chip { font: 500 12px var(--f-ui); padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--soft); cursor: pointer }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink) }
+
+/* forms */
+.form { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end }
+.fld { display: flex; flex-direction: column; gap: 5px; min-width: 0 }
+.fld.grow { flex: 1 1 180px }
+.fld.num input { width: 84px }
+.fld span { font: 500 10px var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--soft) }
+.fld input, .fld select, .cell select { font: 500 13px var(--f-ui); height: 38px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--mod2); color: var(--ink); min-width: 0; width: 100% }
+.cell select { height: 32px; font-size: 12px; width: auto; max-width: 180px }
+.err { color: var(--used); font: 500 12px var(--f-mono); margin-top: 10px }
+.form + .err { margin-top: 10px }
+
+/* events */
+.evs { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-bottom: 14px }
+.ev { background: var(--screen); color: #F2F2F0; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; border: 0; text-align: left; cursor: pointer; outline: 2px solid transparent; outline-offset: 2px }
+.ev[aria-pressed="true"] { outline-color: var(--sig) }
+.ev b { font-size: 14px; font-weight: 600 }
+.ev .when { font: 500 12px var(--f-mono); color: #8A8A90 }
+.ev .when em { font: normal 900 20px var(--f-dot); color: var(--sig); margin-right: 6px; vertical-align: -2px }
+.ev .cnt { font: 500 10px var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: #8A8A90 }
+.ev .cnt i { font-style: normal; color: var(--sig) }
+
+/* people */
+.people { display: flex; flex-direction: column }
+.prow { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap }
+.prow:first-child { border-top: 1px solid var(--line) }
+.prow .nm { flex: 1 1 140px; min-width: 0; display: flex; flex-direction: column; gap: 2px; background: none; border: 0; text-align: left; cursor: pointer; padding: 0 }
+.prow .nm b { font-weight: 600 }
+.prow .nm small { font: 500 11px var(--f-mono); color: var(--soft) }
+.prow[aria-current="true"] .nm b { color: var(--sig-line) }
+.prow .acts { display: flex; gap: 6px; flex-wrap: wrap }
+.pill { font: 500 11px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap }
+.pill.ok { color: var(--ok) } .pill.used { color: var(--used) }
+
+.secret { background: var(--screen); color: #F2F2F0; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; margin-top: 14px }
+.secret .row { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap }
+.secret span { font: 500 10px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: #8A8A90; display: block }
+.secret code { font: 500 13px var(--f-mono); word-break: break-all }
+.secret .pin { font: 900 34px/1 var(--f-dot); color: var(--sig); letter-spacing: .08em }
+.secret .key { background: #202023; border-color: #29292D; color: #F2F2F0 }
+.secret .key.go { background: var(--sig); color: var(--sig-ink) }
+
+/* redeem */
+.redeem { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end }
+.redeem input { font: 500 22px var(--f-mono); letter-spacing: .08em; text-transform: uppercase; height: 52px }
+.result { margin-top: 12px; font: 500 13px var(--f-mono); padding: 10px 12px; border-radius: 10px; border: 1px solid currentColor }
+.result.ok { color: var(--ok) } .result.bad { color: var(--used) }
+
+.search { flex: 1 1 200px }
+.tblbar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px }
+.empty { color: var(--soft); font: 500 12px var(--f-mono); padding: 18px 0; text-align: center }
+
+/* phone preview + person page */
+.phone { background: var(--mod); border: 1px solid var(--line); border-radius: 36px; padding: 12px; position: sticky; top: 16px }
+.phone-in { background: var(--bg); border-radius: 26px; padding: 18px 16px 22px; display: flex; flex-direction: column; gap: 18px; min-height: 520px }
+.who { display: flex; justify-content: space-between; align-items: center; gap: 10px }
+.who b { font-size: 20px; font-weight: 600; letter-spacing: -.01em }
+.stack { display: flex; flex-direction: column; gap: 22px }
+.person { max-width: 420px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px }
+.person .who b { font-size: 24px }
+
+/* PIN */
+.pinscreen { background: var(--screen); border-radius: 16px; padding: 18px 26px; display: flex; gap: 18px }
+.pinscreen i { width: 22px; height: 30px; display: grid; place-items: center; font: normal 900 34px/1 var(--f-dot); color: #3A3A3F }
+.pinscreen i.on { color: var(--sig) }
+.pinscreen.shake { animation: shake .4s }
+@keyframes shake { 20%, 60% { transform: translateX(-8px) } 40%, 80% { transform: translateX(8px) } }
+.pad { display: grid; grid-template-columns: repeat(3, 76px); gap: 10px }
+.pad .key { height: 60px; font: 500 22px var(--f-mono); border-radius: 16px }
+.pad .key.ghost { background: transparent; border-color: transparent; font-size: 13px; color: var(--soft) }
+
+/* ── the ticket ── stock follows the edition (white paper / black card); the Nº plate is always a black screen */
+.tk { --notch: 11px; --cut: 9px; position: relative; filter: drop-shadow(0 1px 0 var(--tk-edge)) drop-shadow(0 8px 18px var(--tk-drop)) }
+.tk-main, .tk-stub { background: var(--tk); color: var(--tk-ink); position: relative }
+.tk-main { overflow: hidden;
+  -webkit-mask: radial-gradient(circle var(--cut) at 0 0, #0000 98%, #000) top left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 0, #0000 98%, #000) top right / 51% 51% no-repeat,
+    radial-gradient(circle var(--notch) at 0 100%, #0000 98%, #000) bottom left / 51% 51% no-repeat, radial-gradient(circle var(--notch) at 100% 100%, #0000 98%, #000) bottom right / 51% 51% no-repeat;
+          mask: radial-gradient(circle var(--cut) at 0 0, #0000 98%, #000) top left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 0, #0000 98%, #000) top right / 51% 51% no-repeat,
+    radial-gradient(circle var(--notch) at 0 100%, #0000 98%, #000) bottom left / 51% 51% no-repeat, radial-gradient(circle var(--notch) at 100% 100%, #0000 98%, #000) bottom right / 51% 51% no-repeat }
+.tk-stub { display: flex; align-items: center; gap: 14px; padding: 14px 18px 16px; transform-origin: 12% 0;
+  -webkit-mask: radial-gradient(circle var(--notch) at 0 0, #0000 98%, #000) top left / 51% 51% no-repeat, radial-gradient(circle var(--notch) at 100% 0, #0000 98%, #000) top right / 51% 51% no-repeat,
+    radial-gradient(circle var(--cut) at 0 100%, #0000 98%, #000) bottom left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 100%, #0000 98%, #000) bottom right / 51% 51% no-repeat;
+          mask: radial-gradient(circle var(--notch) at 0 0, #0000 98%, #000) top left / 51% 51% no-repeat, radial-gradient(circle var(--notch) at 100% 0, #0000 98%, #000) top right / 51% 51% no-repeat,
+    radial-gradient(circle var(--cut) at 0 100%, #0000 98%, #000) bottom left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 100%, #0000 98%, #000) bottom right / 51% 51% no-repeat;
+  transition: transform .9s cubic-bezier(.5, 0, .7, .4), opacity .9s ease-in }
+.perf { position: absolute; left: var(--notch); right: var(--notch); top: -1px; border-top: 2px dashed var(--tk-perf) }
+.tk canvas.bg { display: block; width: 100%; height: 118px; object-fit: cover; transition: filter .8s }
+canvas.px { image-rendering: pixelated }
+.tk-serial { position: absolute; left: 12px; top: 10px; background: #000; padding: 6px 8px 7px; border-radius: 3px; font: 900 40px/1 var(--f-dot); color: var(--sig); text-shadow: 0 0 18px rgba(242, 169, 0, .35); white-space: nowrap }
+.tk-serial small { display: block; font: 500 10px var(--f-mono); letter-spacing: .16em; color: #F2F2F0; opacity: .8; text-shadow: none; margin-bottom: 4px }
+.tk-body { padding: 14px 18px 16px; display: grid; grid-template-columns: 1fr auto; gap: 10px 14px }
+.tk-body .t { font-size: 17px; font-weight: 600; letter-spacing: -.01em; grid-column: 1/-1; justify-self: start; white-space: nowrap }
+.tk-body .kv { justify-self: start } .tk-body .kv + .kv { justify-self: end; text-align: right }
+.kv span, .stub-code span { display: block; font: 500 9.5px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--tk-soft); white-space: nowrap }
+.kv b { font: 500 13px var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap }
+.stub-code { min-width: 0; margin-right: auto }
+.stub-code b { font: 500 15px var(--f-mono); letter-spacing: .06em; white-space: nowrap }
+.stub-code .admit { margin-top: 6px; font: 900 18px var(--f-dot); color: var(--tk-adm); white-space: nowrap }
+.qr { width: 66px; height: 66px; flex: none; display: block }
+.qr .d { fill: var(--tk-dot) } .qr .fr { fill: none; stroke: var(--tk-fin) } .qr .fi { fill: var(--tk-fin) }
+.stamp { position: absolute; right: 14px; top: 58px; transform: rotate(-12deg) scale(2.4); opacity: 0; pointer-events: none;
+  border: 2px solid var(--used); color: var(--used); border-radius: 2px; padding: 6px 10px 5px; text-align: center; white-space: nowrap;
+  font: 900 22px/1 var(--f-dot); background: var(--tk-stamp-bg); transition: transform .45s var(--spring), opacity .2s }
+.stamp small { display: block; font: 500 10px var(--f-mono); letter-spacing: .12em; margin-top: 4px }
+.tk.used canvas.bg { filter: grayscale(1) var(--tk-used) }
+.tk.used .tk-serial { color: #8A8A90; text-shadow: none }
+.tk.used .stamp { opacity: 1; transform: rotate(-12deg) scale(1) }
+.tk.used .tk-stub { transform: translateY(46px) rotate(9deg); opacity: 0 }
+.tk.used .tk-main {
+  -webkit-mask: radial-gradient(circle var(--cut) at 0 0, #0000 98%, #000) top left / 51% calc(100% - 8px) no-repeat, radial-gradient(circle var(--cut) at 100% 0, #0000 98%, #000) top right / 51% calc(100% - 8px) no-repeat, conic-gradient(from -45deg at 50% 100%, #0000 25%, #000 0) bottom / 14px 8px repeat-x;
+          mask: radial-gradient(circle var(--cut) at 0 0, #0000 98%, #000) top left / 51% calc(100% - 8px) no-repeat, radial-gradient(circle var(--cut) at 100% 0, #0000 98%, #000) top right / 51% calc(100% - 8px) no-repeat, conic-gradient(from -45deg at 50% 100%, #0000 25%, #000 0) bottom / 14px 8px repeat-x }
+.tk.used.settled .tk-stub { display: none }
+.tk.flash { animation: flash .9s }
+@keyframes flash { 30% { filter: drop-shadow(0 0 14px var(--used)) } }
+
+/* Noche boricua · special edition (palette exception, same art): indigo stock in both editions */
+.ed-pr { --tk: #140E33; --tk-ink: #FFF1DE; --tk-soft: #A79BD6; --tk-perf: #3B2E78; --tk-dot: #FFF1DE; --tk-fin: #FF5A2E; --tk-adm: #2FF3E0;
+  --tk-frame: #0B0722; --tk-frame-line: #2A1F5C; --tk-micro: #5B4E96; --tk-stamp-bg: rgba(11, 7, 34, .7); --tk-used: brightness(.55) }
+.tk.ed-pr .tk-serial { font-size: 26px; padding: 4px 7px 5px; left: 10px; top: 8px; background: rgba(20, 14, 51, .88); color: #FF5A2E; text-shadow: 0 0 18px rgba(255, 90, 46, .45) }
+.ed-pr .tk-serial small { color: #2FF3E0 }
+.tk.ed-pr .ed { display: block; margin-top: 3px; font: 500 9.5px var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: #FF8A3D }
+.tk canvas.flag { width: 30px; height: 20px; flex: none; image-rendering: pixelated; align-self: flex-start; margin-top: 2px }
+
+.toast { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translate(-50%, 12px); font: 500 12px var(--f-mono); letter-spacing: .04em;
+  background: var(--ink); color: var(--bg); padding: 9px 14px; border-radius: 999px; opacity: 0; transition: .3s; pointer-events: none; z-index: 10; max-width: calc(100vw - 32px) }
+.toast.on { opacity: 1; transform: translate(-50%, 0) }
+.toast.bad { background: var(--used); color: #fff }
+.center { min-height: 60vh; display: grid; place-items: center; text-align: center; color: var(--soft) }
+.center p { font: 500 12px var(--f-mono); letter-spacing: .06em }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important } }
+
+/* ── accounts, camera, full screen, large QR ── */
+.form.gate { max-width: 340px; width: 100%; flex-direction: column; align-items: stretch }
+.key .led.on { background: var(--ok); opacity: 1; box-shadow: 0 0 6px var(--ok) }
+.result b { font-weight: 700; text-transform: uppercase; letter-spacing: .08em }
+.result { animation: pop .45s var(--spring) }
+@keyframes pop { from { transform: scale(.94); opacity: 0 } }
+.secret .pin.pw { font-size: 24px; letter-spacing: .04em; word-break: break-all }
+.cell select:disabled { opacity: .6 }
+
+/* camera */
+.scan { position: relative; background: #000; border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 3; max-height: 340px; margin-bottom: 14px; width: 100% }
+.scan video { width: 100%; height: 100%; object-fit: cover; display: block }
+.scan .c { position: absolute; width: 28px; height: 28px; border: 3px solid var(--sig); border-radius: 6px }
+.scan .tl { top: 18%; left: 26%; border-right: 0; border-bottom: 0 } .scan .tr { top: 18%; right: 26%; border-left: 0; border-bottom: 0 }
+.scan .bl { bottom: 18%; left: 26%; border-right: 0; border-top: 0 } .scan .br { bottom: 18%; right: 26%; border-left: 0; border-top: 0 }
+.scan .sweep { position: absolute; left: 26%; right: 26%; height: 2px; top: 18%; background: var(--sig); box-shadow: 0 0 12px var(--sig); animation: sweep 2.2s ease-in-out infinite alternate }
+@keyframes sweep { to { top: 82% } }
+.scan-err { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center; color: #F2F2F0; font: 500 13px var(--f-mono); background: rgba(0, 0, 0, .8) }
+.scan.big { max-height: none; height: 100%; aspect-ratio: auto; margin: 0; border-radius: 20px }
+
+/* full screen redeem */
+.kiosk { position: fixed; inset: 0; z-index: 50; background: #0B0B0C; color: #F2F2F0; display: grid; grid-template-rows: auto 1fr auto; gap: 16px;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)) }
+.kiosk .key { background: #202023; border-color: #29292D; color: #F2F2F0 }
+.kiosk .key.go { background: var(--sig); color: var(--sig-ink); border-color: var(--sig) }
+.kbar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap }
+.kev { font: 500 13px var(--f-ui); height: 36px; padding: 0 10px; border-radius: 10px; border: 1px solid #29292D; background: #161618; color: #F2F2F0; flex: 1 1 200px; max-width: 360px }
+.kcount { margin-left: auto; display: flex; align-items: baseline; gap: 6px; font-family: var(--f-dot); font-weight: 900 }
+.kcount b { font-size: 40px; color: var(--sig); line-height: 1 } .kcount span { font-size: 22px; color: #8A8A90 }
+.kres { border-radius: 20px; background: #161618; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; padding: 24px; text-align: center; border: 2px solid #29292D; min-height: 180px }
+.kres strong { font: 900 clamp(40px, 8vw, 96px)/1 var(--f-dot); text-transform: uppercase }
+.kres span { font: 500 clamp(14px, 1.8vw, 20px) var(--f-ui) }
+.kres code { font: 500 14px var(--f-mono); color: #8A8A90; letter-spacing: .08em }
+.kres .wait { color: #3A3A3F }
+.kres.ok { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, #161618) } .kres.ok strong { color: var(--ok) }
+.kres.again, .kres.none, .kres.error { border-color: var(--used); background: color-mix(in srgb, var(--used) 14%, #161618) }
+.kres.again strong, .kres.none strong, .kres.error strong { color: var(--used) }
+.kres.fresh { animation: slam .5s var(--spring) }
+@keyframes slam { from { transform: scale(1.12); opacity: .3 } }
+.kform { display: flex; gap: 10px }
+.kform input { flex: 1; min-width: 0; font: 500 20px var(--f-mono); letter-spacing: .08em; text-transform: uppercase; height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid #29292D; background: #161618; color: #F2F2F0 }
+.kform .key { height: 52px }
+
+/* the ticket is tappable on the person's page */
+.tk.tap { cursor: pointer; transition: transform .35s var(--spring) }
+.tk.tap:hover { transform: translateY(-2px) }
+.tk.tap:active { transform: scale(.98) }
+.tk.tap:focus-visible { outline: 2px solid var(--sig); outline-offset: 4px; border-radius: 18px }
+
+/* full screen activity */
+.act { grid-template-rows: auto 1fr }
+.aside { background: #161618; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 18px; min-height: 0; overflow: auto }
+.abar { height: 10px; border-radius: 99px; background: #29292D; overflow: hidden }
+.abar i { display: block; height: 100%; background: var(--sig); border-radius: 99px; transition: width .8s var(--spring) }
+.anums { display: flex; gap: 22px; flex-wrap: wrap }
+.anums div { display: flex; flex-direction: column; gap: 2px }
+.anums span, .aev span { font: 500 10px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: #8A8A90 }
+.anums strong { font: 900 34px/1 var(--f-dot) } .anums .g { color: var(--sig) }
+.aevs { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid #29292D; padding-top: 16px }
+.aev { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: baseline; position: relative; padding-bottom: 8px }
+.aev span { font: 500 13px var(--f-ui); letter-spacing: 0; text-transform: none; color: #F2F2F0 }
+.aev b { font: 900 22px var(--f-dot); color: var(--sig) } .aev b i { font-style: normal; color: #8A8A90; font-size: 16px }
+.aev em { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--sig); border-radius: 99px; transition: width .8s var(--spring) }
+.aev::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #29292D; border-radius: 99px; z-index: -1 }
+.afeed { list-style: none; margin: 0; padding: 0; background: #161618; border-radius: 20px; overflow: auto; min-height: 0 }
+.afeed li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 14px 20px; border-bottom: 1px solid #222225 }
+.afeed .anum { font: 900 clamp(26px, 3vw, 40px)/1 var(--f-dot); color: var(--sig) }
+.afeed .awho { display: flex; flex-direction: column; gap: 3px; min-width: 0 }
+.afeed .awho b { font-size: clamp(16px, 1.8vw, 22px); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.afeed small { font: 500 12px var(--f-mono); color: #8A8A90; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.afeed .atime { display: flex; flex-direction: column; align-items: flex-end; gap: 3px }
+.afeed .atime b { font: 500 clamp(16px, 1.8vw, 22px) var(--f-mono); font-variant-numeric: tabular-nums }
+.afeed li.new { animation: arrive .9s var(--spring); background: color-mix(in srgb, var(--ok) 12%, #161618) }
+@keyframes arrive { from { transform: translateY(-14px); opacity: 0 } }
+.afeed .aempty { display: block; text-align: center; color: #3A3A3F; font: 900 40px var(--f-dot); padding: 60px 0; border: 0 }
+
+/* ── die-cut pieces, perforation between sections, background foil ── */
+/* The foil lives behind the page; everything else sits on it like printed stock. */
+canvas.holo { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; image-rendering: pixelated }
+
+/* Corners are punched (concave), like the ticket's notches, never the usual rounded box. */
+.mod, .screen, .secret, .ev, .scan, .kres, .aside, .afeed, .pinscreen, .result {
+  --cut: 10px; border-radius: 0; border: 0;
+  -webkit-mask: radial-gradient(circle var(--cut) at 0 0, #0000 98%, #000) top left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 0, #0000 98%, #000) top right / 51% 51% no-repeat,
+    radial-gradient(circle var(--cut) at 0 100%, #0000 98%, #000) bottom left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 100%, #0000 98%, #000) bottom right / 51% 51% no-repeat;
+          mask: radial-gradient(circle var(--cut) at 0 0, #0000 98%, #000) top left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 0, #0000 98%, #000) top right / 51% 51% no-repeat,
+    radial-gradient(circle var(--cut) at 0 100%, #0000 98%, #000) bottom left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 100%, #0000 98%, #000) bottom right / 51% 51% no-repeat }
+.ev, .result, .pinscreen { --cut: 7px }
+.result { background: color-mix(in srgb, currentColor 10%, transparent) }
+.ev { outline: 0; box-shadow: inset 0 0 0 2px transparent } .ev[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--sig) }
+
+/* Sections are one strip of stock torn along perforations: no empty gaps between them. */
+.col { gap: 0 }
+.mod { padding: 20px 22px; background: color-mix(in srgb, var(--mod) 86%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2) }
+.mod + .mod { position: relative }
+.mod + .mod::before { content: ""; position: absolute; top: 0; left: calc(var(--cut) + 6px); right: calc(var(--cut) + 6px); height: 4px;
+  background: radial-gradient(circle, var(--bg) 1.3px, transparent 1.8px) 0 0 / 9px 4px repeat-x }
+.modhead { margin-bottom: 16px }
+.mod h2::before { content: ""; display: inline-block; width: 6px; height: 6px; background: var(--sig); margin-right: 9px; vertical-align: 1px }
+.wrap { gap: 14px }
+.grid { gap: 14px }
+
+/* plates and keys: square-cut metal, not soft pills */
+.key { border-radius: 4px } .key.sm { border-radius: 3px }
+.chip { border-radius: 3px }
+.pill { border-radius: 2px }
+.fld input, .fld select, .cell select, .kform input, .kev { border-radius: 3px }
+.tk-serial { border-radius: 3px }
+.phone-in { background: transparent }
+
+/* the circumflex is the pilot light */
+.wordmark.on .hat { animation: pilot 2.8s ease-in-out infinite }
+.wordmark.off .hat { fill: var(--soft); filter: none; opacity: .5 }
+@keyframes pilot { 50% { opacity: .45; filter: none } }
+.person .who { padding-bottom: 6px }
+
+/* an empty pocket where tickets would be */
+.tk-ghost { height: 168px; border: 2px dotted var(--line); opacity: .8 }
+.afeed .aempty, .empty { font: 900 40px var(--f-dot); color: var(--soft); opacity: .5 }
+.kres .wordmark { color: #3A3A3F }
+.pad .key { border-radius: 4px }
+.toast { border-radius: 3px }
+.scan .c { border-radius: 0 }
+
+/* edition switch: two flat swatches, the lit one carries the pilot */
+.edsw { display: inline-flex; gap: 3px; padding: 3px; background: var(--mod2) }
+.edsw button { width: 26px; height: 26px; border: 1px solid var(--line); border-radius: 2px; cursor: pointer; display: grid; place-items: center; padding: 0 }
+.edsw button.b { background: #F1F1EF } .edsw button.n { background: #0B0B0C; border-color: #29292D }
+.edsw button i { width: 6px; height: 6px; background: transparent }
+.edsw button[aria-pressed="true"] i { background: var(--sig); box-shadow: 0 0 6px var(--sig) }
+.edsw button:focus-visible { outline: 2px solid var(--sig); outline-offset: 1px }
+.person .who .end { display: flex; align-items: center; gap: 12px }
+
+/* ── the big QR: the same ticket, grown. Every part is placed by script, frame by frame ── */
+.qs { position: fixed; inset: 0; z-index: 40 }
+.qs-dim { position: absolute; inset: 0; background: var(--ov-dim); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0 }
+.qs-p { position: absolute; left: 0; top: 0; transform-origin: 0 0; margin: 0; will-change: transform }
+.qs-card { --cut: 9px; --perf: 50%; background: var(--tk); filter: drop-shadow(0 10px 24px var(--tk-drop));
+  -webkit-mask: radial-gradient(circle var(--cut) at 0 0, #0000 98%, #000), radial-gradient(circle var(--cut) at 100% 0, #0000 98%, #000), radial-gradient(circle var(--cut) at 0 100%, #0000 98%, #000), radial-gradient(circle var(--cut) at 100% 100%, #0000 98%, #000), radial-gradient(circle 11px at 0 var(--perf), #0000 98%, #000), radial-gradient(circle 11px at 100% var(--perf), #0000 98%, #000);
+  -webkit-mask-composite: source-in;
+          mask: radial-gradient(circle var(--cut) at 0 0, #0000 98%, #000), radial-gradient(circle var(--cut) at 100% 0, #0000 98%, #000), radial-gradient(circle var(--cut) at 0 100%, #0000 98%, #000), radial-gradient(circle var(--cut) at 100% 100%, #0000 98%, #000), radial-gradient(circle 11px at 0 var(--perf), #0000 98%, #000), radial-gradient(circle 11px at 100% var(--perf), #0000 98%, #000);
+          mask-composite: intersect }
+.qs-art { --cut: 9px; display: block; object-fit: cover; image-rendering: pixelated; transition: filter .8s;
+  -webkit-mask: radial-gradient(circle var(--cut) at 0 0, #0000 98%, #000) top left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 0, #0000 98%, #000) top right / 51% 51% no-repeat, linear-gradient(#000, #000) bottom / 100% 50% no-repeat;
+          mask: radial-gradient(circle var(--cut) at 0 0, #0000 98%, #000) top left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 0, #0000 98%, #000) top right / 51% 51% no-repeat, linear-gradient(#000, #000) bottom / 100% 50% no-repeat }
+.qs .qs-ser { font-size: 40px }
+.qs.ed-pr .qs-ser { font-size: 26px; padding: 4px 7px 5px; background: rgba(20, 14, 51, .88); color: #FF5A2E; text-shadow: 0 0 18px rgba(255, 90, 46, .45) }
+.qs-ttl { font-size: 22px; font-weight: 600; letter-spacing: -.01em; color: var(--tk-ink); white-space: nowrap }
+.qs-ttl .ed { display: block; margin-top: 3px; font: 500 10px var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: #FF8A3D }
+.qs-kvd, .qs-kvr { color: var(--tk-ink) } .qs-kvr { text-align: right }
+.qs .kv span, .qs .stub-code span { font-size: 10px }
+.qs .kv b { font-size: 14px }
+.qs-codeb { color: var(--tk-ink) }
+.qs .stub-code b { font-size: 16px; letter-spacing: .1em }
+.qs .stub-code .admit { font-size: 19px }
+.stub-code .admit.spent { color: var(--A); transition: color .4s }
+.qs-perf { border-top: 2px dashed var(--tk-perf) }
+.qs-frame { background: var(--tk-frame); outline: 1px solid var(--tk-frame-line); outline-offset: -1px }
+.qs-frame i { position: absolute; width: 12px; height: 12px; border: 2px solid var(--tk-fin) }
+.qs-frame .tl { left: 0; top: 0; border-right: 0; border-bottom: 0 } .qs-frame .tr { right: 0; top: 0; border-left: 0; border-bottom: 0 }
+.qs-frame .bl { left: 0; bottom: 0; border-right: 0; border-top: 0 } .qs-frame .br { right: 0; bottom: 0; border-left: 0; border-top: 0 }
+.qs-frame div { position: absolute; font: 500 6px/1 var(--f-mono); letter-spacing: .2em; color: var(--tk-micro); white-space: nowrap; overflow: hidden }
+.qs-frame .mt { left: 16px; right: 16px; top: 4px } .qs-frame .mb { left: 16px; right: 16px; bottom: 4px }
+.qs-frame .ml, .qs-frame .mr { top: 16px; bottom: 16px; writing-mode: vertical-rl } .qs-frame .ml { left: 4px; transform: rotate(180deg) } .qs-frame .mr { right: 4px }
+.qs .qs-qr { width: 280px; height: 280px }
+.qs .qs-stamp { right: auto; top: 0; font-size: 34px; padding: 10px 16px 8px; border-width: 3px; transition: none; opacity: 0 }
+.qs .qs-stamp small { font-size: 12px; margin-top: 6px }
+.qs .qs-close { background: transparent; border-color: var(--tk-perf); color: var(--tk-ink) }
+.qs.used .qs-art { filter: grayscale(1) var(--tk-used) }
+.qs.used .qs-ser { color: #8A8A90; text-shadow: none }
+
+/* ── the gate (sign-in), tickets without side scroll, language ── */
+/* Language switch: two flat plates like the edition switch; the lit one carries the pilot. */
+.sws { display: inline-flex; align-items: center; gap: 8px }
+.srclink { font: 500 11px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--soft); text-decoration: none; padding: 6px 2px }
+.srclink:hover, .srclink:focus-visible { color: var(--ink); text-decoration: underline }
+.lgsw { display: inline-flex; gap: 3px; padding: 3px; background: var(--mod2) }
+.lgsw button { height: 26px; min-width: 34px; padding: 0 6px; border: 1px solid var(--line); border-radius: 2px; background: transparent; color: var(--soft); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px; font: 500 10px var(--f-mono); letter-spacing: .12em }
+.lgsw button i { width: 5px; height: 5px; background: var(--line) }
+.lgsw button[aria-pressed="true"] { background: var(--screen); color: #F2F2F0; border-color: var(--screen) }
+.lgsw button[aria-pressed="true"] i { background: var(--sig); box-shadow: 0 0 6px var(--sig) }
+.lgsw button:focus-visible { outline: 2px solid var(--sig); outline-offset: 1px }
+
+/* The mark powers up: dots switch on in a sweep, the pilot lights last. */
+.wordmark.boot circle { transform-box: fill-box; transform-origin: center; animation: dotin .38s var(--spring) backwards; animation-delay: calc(var(--i) * 14ms + 150ms) }
+.wordmark.boot .hat { animation: dotin .5s var(--spring) backwards, pilot 2.8s 1.9s ease-in-out infinite; animation-delay: 1.05s, 1.9s }
+.wordmark.boot.off .hat { animation: dotin .5s 1.05s var(--spring) backwards }
+@keyframes dotin { from { opacity: 0; transform: scale(0) } 50% { opacity: 1 } }
+
+/* The door. A ticket of its own: black matrix plate on top, the form or the PIN pad as its stub. */
+.gate { min-height: calc(100svh - 70px); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 0 12px }
+.gate-bar { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; position: fixed; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); z-index: 2; animation: rise .6s .9s var(--spring) backwards }
+.gate-tk { --notch: 11px; --cut: 9px; width: min(100%, 360px); filter: drop-shadow(0 1px 0 var(--tk-edge)) drop-shadow(0 14px 30px var(--tk-drop)); animation: gatein .9s var(--spring) backwards }
+.gate-head { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 30px 22px 24px; color: #F2F2F0;
+  background: radial-gradient(circle, #19191C 1px, transparent 1.5px) 0 0 / 6px 6px, #000;
+  -webkit-mask: radial-gradient(circle var(--cut) at 0 0, #0000 98%, #000) top left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 0, #0000 98%, #000) top right / 51% 51% no-repeat,
+    radial-gradient(circle var(--notch) at 0 100%, #0000 98%, #000) bottom left / 51% 51% no-repeat, radial-gradient(circle var(--notch) at 100% 100%, #0000 98%, #000) bottom right / 51% 51% no-repeat;
+          mask: radial-gradient(circle var(--cut) at 0 0, #0000 98%, #000) top left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 0, #0000 98%, #000) top right / 51% 51% no-repeat,
+    radial-gradient(circle var(--notch) at 0 100%, #0000 98%, #000) bottom left / 51% 51% no-repeat, radial-gradient(circle var(--notch) at 100% 100%, #0000 98%, #000) bottom right / 51% 51% no-repeat }
+/* when the pilot lights, a little of its gold washes over the plate */
+.gate-head::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(60% 50% at 50% 26%, rgba(242, 169, 0, .16), transparent 70%); animation: glow 1.6s 1s ease-out backwards }
+@keyframes glow { from { opacity: 0 } 30% { opacity: 1.6 } }
+.gate-head small { font: 500 10px var(--f-mono); letter-spacing: .2em; text-transform: uppercase; color: #8A8A90; animation: rise .5s .7s var(--spring) backwards }
+.gate-head h1 { margin: 0; font: 900 34px/1 var(--f-dot); color: var(--sig); text-shadow: 0 0 18px rgba(242, 169, 0, .35); text-align: center; overflow-wrap: anywhere; animation: rise .55s .85s var(--spring) backwards }
+.gate-stub { position: relative; display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 26px 22px 26px; background: var(--tk); color: var(--tk-ink); transform-origin: 12% 0;
+  -webkit-mask: radial-gradient(circle var(--notch) at 0 0, #0000 98%, #000) top left / 51% 51% no-repeat, radial-gradient(circle var(--notch) at 100% 0, #0000 98%, #000) top right / 51% 51% no-repeat,
+    radial-gradient(circle var(--cut) at 0 100%, #0000 98%, #000) bottom left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 100%, #0000 98%, #000) bottom right / 51% 51% no-repeat;
+          mask: radial-gradient(circle var(--notch) at 0 0, #0000 98%, #000) top left / 51% 51% no-repeat, radial-gradient(circle var(--notch) at 100% 0, #0000 98%, #000) top right / 51% 51% no-repeat,
+    radial-gradient(circle var(--cut) at 0 100%, #0000 98%, #000) bottom left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 100%, #0000 98%, #000) bottom right / 51% 51% no-repeat;
+  transition: transform .62s cubic-bezier(.5, 0, .7, .4), opacity .62s ease-in }
+.gate-stub > :not(.perf) { animation: rise .55s var(--spring) backwards; animation-delay: .5s }
+.gate-stub > :nth-child(3) { animation-delay: .58s } .gate-stub > :nth-child(4) { animation-delay: .66s }
+.gate-stub .key { background: var(--mod2); border-color: var(--line) } .gate-stub .key.go { background: var(--sig); border-color: var(--sig) }
+.gate-stub .err { margin: 0; text-align: center }
+.gate-form { flex-direction: column; align-items: stretch; width: 100% }
+.gate-form .key { height: 46px }
+.gate-msg { margin: 0; font: 500 12px var(--f-mono); letter-spacing: .04em; color: var(--tk-soft); text-align: center }
+.pinscreen.full i.on { color: var(--sig); text-shadow: 0 0 12px rgba(242, 169, 0, .6) }
+/* the door opens: the stub tears off along the perforation and falls, the plate lifts away */
+.gate.open .gate-stub { transform: translateY(80px) rotate(8deg); opacity: 0 }
+.gate.open .gate-head { animation: lift .55s .18s ease-in forwards }
+.gate.open .gate-bar { opacity: 0; transition: opacity .3s }
+@keyframes lift { to { transform: translateY(-26px) scale(.97); opacity: 0 } }
+@keyframes gatein { from { opacity: 0; transform: translateY(34px) scale(.96) } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px) } }
+
+/* After the door: the page comes in. Tickets are dealt one by one; panel sections unfold down the strip. */
+.person.enter .who { animation: rise .6s var(--spring) backwards }
+.stack > .tk { animation: deal .85s var(--spring) backwards; animation-delay: calc(.12s + var(--k, 0) * .09s) }
+@keyframes deal { from { opacity: 0; transform: translateY(48px) rotate(-2.5deg) scale(.95) } }
+.wrap.enter > .top { animation: rise .6s var(--spring) backwards }
+.wrap.enter > .screen { animation: unfold .7s .06s var(--spring) backwards }
+.wrap.enter .col > .mod { animation: unfold .75s var(--spring) backwards; animation-delay: .14s }
+.wrap.enter .col > .mod:nth-child(2) { animation-delay: .2s } .wrap.enter .col > .mod:nth-child(3) { animation-delay: .26s } .wrap.enter .col > .mod:nth-child(4) { animation-delay: .32s }
+.wrap.enter .col > .mod:nth-child(5) { animation-delay: .38s } .wrap.enter .col > .mod:nth-child(6) { animation-delay: .44s } .wrap.enter .col > .mod:nth-child(n+7) { animation-delay: .5s }
+.wrap.enter .phone { animation: rise .8s .3s var(--spring) backwards }
+@keyframes unfold { from { opacity: 0; transform: translateY(16px); clip-path: inset(0 0 100% 0) } to { clip-path: inset(0 0 0 0) } }
+
+/* the panel's name in the header */
+.top .left { flex-wrap: wrap; min-width: 0 }
+.ptitle { font: 600 15px var(--f-ui); letter-spacing: -.01em }
+
+/* Tickets: no table. Each ticket is a row of stub whose fields wrap to the width there is,
+   so all of it is always in view and nothing scrolls sideways. */
+.tlist { list-style: none; margin: 0; padding: 0; container-type: inline-size }
+.trow { position: relative; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr) 178px;
+  grid-template-areas: "id who ev st" "rc bg bg acts"; gap: 10px 14px; align-items: end; padding: 14px 10px; cursor: pointer }
+.trow + .trow::before { content: ""; position: absolute; top: -2px; left: 4px; right: 4px; height: 4px; background: radial-gradient(circle, var(--line) 1.3px, transparent 1.8px) 0 0 / 9px 4px repeat-x }
+.trow.sel { background: color-mix(in srgb, var(--sig) 8%, transparent) }
+.trow > div { min-width: 0; display: flex; flex-direction: column; gap: 4px }
+.trow small { font: 500 9.5px var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.trow span { font-size: 13px; overflow-wrap: anywhere }
+.trow select { font: 500 12px var(--f-ui); height: 32px; padding: 0 8px; border-radius: 3px; border: 1px solid var(--line); background: var(--mod2); color: var(--ink); width: 100%; min-width: 0 }
+.trow select:focus-visible { outline: 2px solid var(--sig); outline-offset: 2px }
+.t-id { grid-area: id; flex-direction: row !important; align-items: center; gap: 8px !important; align-self: center }
+.t-id em { flex: none; width: 10px; height: 10px; border-radius: 2px }
+.t-id b { font: 900 22px/1 var(--f-dot); color: var(--sig-line) }
+.trow.used .t-id b { color: var(--soft) }
+.t-id { flex-wrap: wrap; row-gap: 4px !important }
+.t-id code { font: 500 12.5px var(--f-mono); letter-spacing: .04em; white-space: nowrap }
+.t-who { grid-area: who } .t-ev { grid-area: ev } .t-rc { grid-area: rc } .t-bg { grid-area: bg }
+.t-rc span { font: 500 13px var(--f-mono) }
+/* beside a picker the receipt sits on the same line as the picker's text, so the labels line up */
+.trow:has(.pick) .t-rc span { min-height: 32px; display: flex; align-items: center }
+.t-st { grid-area: st; align-items: flex-end; align-self: center }
+.t-acts { grid-area: acts; flex-direction: row !important; justify-content: flex-end; flex-wrap: wrap; gap: 6px !important }
+@container (max-width: 520px) {
+  .trow { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); grid-template-areas: "id st" "who who" "ev ev" "rc bg" "acts acts" }
+  .t-acts { justify-content: flex-start }
+}
+@container (max-width: 300px) {
+  .trow { grid-template-columns: minmax(0, 1fr); grid-template-areas: "id" "st" "who" "ev" "rc" "bg" "acts" }
+  .t-st { align-items: flex-start }
+}
+.person .who { flex-wrap: wrap; row-gap: 10px } .person .who b { white-space: nowrap } .person .who .end { margin-left: auto }
+.gate-form .fld { flex: none }
+
+/* ── Panel de control (Dashboard): the door in a rush. Only what it takes to let people in. ── */
+.door { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px }
+.door:fullscreen { overflow: auto; background: var(--bg); padding: 16px; max-width: none }
+.dbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 18px; align-items: end }
+.dev { display: flex; flex-direction: column; gap: 6px; min-width: 0 }
+.dev select { font: 600 16px var(--f-ui); height: 44px; padding: 0 10px; border-radius: 3px; border: 1px solid #29292D; background: #161618; color: #F2F2F0; width: 100%; min-width: 0 }
+.dev select:focus-visible { outline: 2px solid var(--sig); outline-offset: 2px }
+.dcount { display: flex; align-items: baseline; gap: 6px; font-family: var(--f-dot); font-weight: 900; flex-direction: row !important }
+.dcount b { font-size: 52px; line-height: 1; color: var(--sig) } .dcount span { font: 900 24px var(--f-dot) !important; letter-spacing: 0 !important; color: #8A8A90; text-transform: none !important }
+.dprog { grid-column: 1 / -1; height: 8px }
+.dgrid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; align-items: start }
+@media (max-width: 860px) { .dgrid { grid-template-columns: minmax(0, 1fr) } }
+.dscan .scan { margin-bottom: 12px; max-height: 440px }
+.dscan .kres { min-height: 150px; margin-bottom: 12px; padding: 20px }
+.dscan .kres strong { font-size: clamp(34px, 6vw, 64px) }
+.dscan .kres span { font-size: 16px; overflow-wrap: anywhere }
+.kres.other { border-color: var(--sig); background: color-mix(in srgb, var(--sig) 14%, #161618) } .kres.other strong { color: var(--sig) }
+.door .kform input { border-color: var(--line); background: var(--mod2); color: var(--ink); border-radius: 3px }
+.dq { width: 100%; font: 500 16px var(--f-ui); height: 48px; padding: 0 14px; border-radius: 3px; border: 1px solid var(--line); background: var(--mod2); color: var(--ink) }
+.dq:focus-visible { outline: 2px solid var(--sig); outline-offset: 2px }
+.dlist { list-style: none; margin: 10px 0 0; padding: 0 }
+.dlist li { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 11px 2px }
+.dlist li + li::before { content: ""; position: absolute; top: -2px; left: 0; right: 0; height: 4px; background: radial-gradient(circle, var(--line) 1.3px, transparent 1.8px) 0 0 / 9px 4px repeat-x }
+.dn { font: 900 22px/1 var(--f-dot); color: var(--sig-line) } .dlist li.used .dn { color: var(--soft) }
+.dw { min-width: 0 } .dw strong { display: block; font-size: 15px; font-weight: 600; overflow-wrap: anywhere } .dw small { display: block; font: 500 11px var(--f-mono); color: var(--soft); margin-top: 2px }
+.dlist li.new { animation: arrive .9s var(--spring); background: color-mix(in srgb, var(--ok) 10%, transparent) }
+.dlist .dnone { display: block; text-align: center; font: 900 32px var(--f-dot); color: var(--soft); opacity: .5 }
+.dscan .modhead { margin-bottom: 12px }
+.door.enter > .top { animation: rise .6s var(--spring) backwards }
+.door.enter > .dbar { animation: unfold .7s .06s var(--spring) backwards }
+.door.enter .dscan { animation: unfold .75s .14s var(--spring) backwards }
+.kres { color: #F2F2F0 }
+@media (max-width: 560px) { .dfull { display: none } }
+a.key { text-decoration: none }
+
+/* ── Dashboard: the door works on its own ── */
+.dbar.down { box-shadow: inset 0 0 0 2px var(--used) }
+.dev em { margin-left: 10px; font-style: normal; color: var(--used) }
+/* three plates: Canjear · Lista · Actividad; the lit one carries the pilot */
+.dtabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 3px; background: var(--mod2) }
+.dtab { height: 46px; border: 1px solid var(--line); border-radius: 3px; background: transparent; color: var(--soft); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font: 600 14px var(--f-ui); min-width: 0; padding: 0 8px }
+.dtab .led { width: 7px; height: 7px; background: var(--line); flex: none }
+.dtab i { font: normal 900 18px/1 var(--f-dot); color: var(--sig-line) }
+.dtab[aria-selected="true"] { background: var(--screen); color: #F2F2F0; border-color: var(--screen) }
+.dtab[aria-selected="true"] .led { background: var(--sig); box-shadow: 0 0 6px var(--sig) }
+.dtab[aria-selected="true"] i { color: var(--sig) }
+.dtab:focus-visible { outline: 2px solid var(--sig); outline-offset: 1px }
+.dgrid > .mod { min-width: 0 }
+/* camera light */
+.scan-torch { position: absolute; top: 10px; right: 10px; z-index: 2; height: 32px; padding: 0 10px; border: 1px solid #29292D; border-radius: 3px; background: rgba(0, 0, 0, .6); color: #F2F2F0;
+  display: inline-flex; align-items: center; gap: 7px; font: 500 12px var(--f-ui); cursor: pointer }
+.scan-torch .led { width: 7px; height: 7px; background: #55555C } .scan-torch.on .led { background: var(--sig); box-shadow: 0 0 6px var(--sig) }
+/* guest list */
+.dppl { font: 900 18px var(--f-dot); color: var(--sig-line) }
+.dres { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 12px 14px; margin-bottom: 12px; background: #161618; color: #F2F2F0; border: 2px solid #29292D; animation: slam .5s var(--spring);
+  --cut: 7px; -webkit-mask: radial-gradient(circle var(--cut) at 0 0, #0000 98%, #000) top left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 0, #0000 98%, #000) top right / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 0 100%, #0000 98%, #000) bottom left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 100%, #0000 98%, #000) bottom right / 51% 51% no-repeat;
+  mask: radial-gradient(circle var(--cut) at 0 0, #0000 98%, #000) top left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 0, #0000 98%, #000) top right / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 0 100%, #0000 98%, #000) bottom left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 100%, #0000 98%, #000) bottom right / 51% 51% no-repeat }
+.dres b { font: 900 26px/1 var(--f-dot); text-transform: uppercase } .dres span { font-size: 14px; overflow-wrap: anywhere }
+.dres.ok { border-color: var(--ok) } .dres.ok b { color: var(--ok) }
+.dres.again, .dres.none, .dres.error { border-color: var(--used) } .dres.again b, .dres.none b, .dres.error b { color: var(--used) }
+.dres.other { border-color: var(--sig) } .dres.other b { color: var(--sig) }
+.dfil { margin: 10px 0 2px }
+.dgl li { grid-template-columns: minmax(0, 1fr) auto }
+.dgl .dw strong { font-size: 17px }
+.dnums { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px }
+.dnum { font: 900 18px/1 var(--f-dot); padding: 7px 9px 6px; border-radius: 3px; border: 1px solid var(--sig-line); background: transparent; color: var(--sig-line); cursor: pointer; display: inline-flex; align-items: baseline; gap: 6px }
+.dnum:disabled { opacity: .45; cursor: default }
+.dnum:not(.in):active { transform: scale(.95) }
+.dnum.in { border-color: var(--line); color: var(--soft); cursor: default }
+.dnum.in i { font: 500 10px var(--f-mono); font-style: normal }
+.dgl .key.go { height: 46px; padding: 0 14px }
+/* activity */
+.dact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 14px; align-items: start }
+@media (max-width: 860px) { .dact { grid-template-columns: minmax(0, 1fr) } }
+.dact .aside { color: #F2F2F0 } .dact .aevs { border-top: 0; padding-top: 0 }
+.dact .aev small { color: #8A8A90; font: 500 11px var(--f-mono); margin-left: 6px }
+.dact .aev.cur span { color: var(--sig) }
+.dact .anums { border-top: 1px solid #29292D; padding-top: 14px }
+.dact .anums strong { color: #F2F2F0 }
+.dact .afeed { color: #F2F2F0; max-height: 70vh }
+.door.enter > .dtabs { animation: rise .6s .1s var(--spring) backwards }
+.door.enter .dgrid > .mod, .door.enter .dguests, .door.enter .dact { animation: unfold .75s .16s var(--spring) backwards }
+.door.enter .dgrid > .mod + .mod { animation-delay: .24s }
+
+/* ── polish of the three faces ── */
+/* toast: a strip of black plate, punched, with a pilot; it rises on a spring */
+.toast { display: inline-flex; align-items: center; gap: 10px; background: #000; color: #F2F2F0; padding: 12px 16px 12px 14px; border-radius: 0; font: 500 12.5px var(--f-mono); letter-spacing: .04em;
+  transform: translate(-50%, 24px) scale(.96); transition: transform .45s var(--spring), opacity .25s; box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+  --cut: 7px; -webkit-mask: radial-gradient(circle var(--cut) at 0 0, #0000 98%, #000) top left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 0, #0000 98%, #000) top right / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 0 100%, #0000 98%, #000) bottom left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 100%, #0000 98%, #000) bottom right / 51% 51% no-repeat;
+  mask: radial-gradient(circle var(--cut) at 0 0, #0000 98%, #000) top left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 0, #0000 98%, #000) top right / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 0 100%, #0000 98%, #000) bottom left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 100%, #0000 98%, #000) bottom right / 51% 51% no-repeat }
+.toast.on { transform: translate(-50%, 0) scale(1) }
+.toast .led { flex: none; width: 7px; height: 7px; background: var(--sig); box-shadow: 0 0 8px var(--sig) }
+.toast.bad { background: #000; color: #F2F2F0 } .toast.bad .led { background: var(--used); box-shadow: 0 0 8px var(--used) }
+.toast span { overflow-wrap: anywhere }
+/* an armed key: its fuse burns down for the 3 s it waits */
+.key.armed { position: relative; overflow: hidden; background: color-mix(in srgb, var(--used) 12%, transparent) }
+.key.armed::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--used); transform-origin: left; animation: fuse 3s linear forwards }
+@keyframes fuse { to { transform: scaleX(0) } }
+/* empty state: the outline of a ticket, punched like the real one */
+.tk-ghost { height: auto; border: 0; opacity: 1; display: flex; flex-direction: column; gap: 0; --notch: 11px; --cut: 9px }
+.tk-ghost .g-main, .tk-ghost .g-stub { background: color-mix(in srgb, var(--mod) 55%, transparent); outline: 2px dashed var(--line); outline-offset: -2px }
+.tk-ghost .g-main { height: 168px; display: grid; place-items: center;
+  -webkit-mask: radial-gradient(circle var(--cut) at 0 0, #0000 98%, #000) top left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 0, #0000 98%, #000) top right / 51% 51% no-repeat, radial-gradient(circle var(--notch) at 0 100%, #0000 98%, #000) bottom left / 51% 51% no-repeat, radial-gradient(circle var(--notch) at 100% 100%, #0000 98%, #000) bottom right / 51% 51% no-repeat;
+  mask: radial-gradient(circle var(--cut) at 0 0, #0000 98%, #000) top left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 0, #0000 98%, #000) top right / 51% 51% no-repeat, radial-gradient(circle var(--notch) at 0 100%, #0000 98%, #000) bottom left / 51% 51% no-repeat, radial-gradient(circle var(--notch) at 100% 100%, #0000 98%, #000) bottom right / 51% 51% no-repeat }
+.tk-ghost .g-main b { font: 900 56px/1 var(--f-dot); color: var(--line) }
+.tk-ghost .g-stub { height: 92px;
+  -webkit-mask: radial-gradient(circle var(--notch) at 0 0, #0000 98%, #000) top left / 51% 51% no-repeat, radial-gradient(circle var(--notch) at 100% 0, #0000 98%, #000) top right / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 0 100%, #0000 98%, #000) bottom left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 100%, #0000 98%, #000) bottom right / 51% 51% no-repeat;
+  mask: radial-gradient(circle var(--notch) at 0 0, #0000 98%, #000) top left / 51% 51% no-repeat, radial-gradient(circle var(--notch) at 100% 0, #0000 98%, #000) top right / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 0 100%, #0000 98%, #000) bottom left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 100%, #0000 98%, #000) bottom right / 51% 51% no-repeat }
+/* small things that give the generic away */
+::selection { background: var(--sig); color: var(--sig-ink) }
+html { scrollbar-color: var(--line) transparent; scrollbar-width: thin; -webkit-tap-highlight-color: transparent }
+.fld input[type="date"], .fld input[type="time"] { font: 500 13px var(--f-mono) }
+.fld input::-webkit-calendar-picker-indicator { opacity: .55; cursor: pointer }
+:root[data-ed="negra"] .fld input::-webkit-calendar-picker-indicator { filter: invert(1) }
+@media (prefers-color-scheme: dark) { :root:not([data-ed="blanca"]) .fld input::-webkit-calendar-picker-indicator { filter: invert(1) } }
+.fld input::placeholder, .dq::placeholder, .kform input::placeholder { color: var(--soft); opacity: .7 }
+/* numbers flip like a departures board when they change */
+.flap { display: inline-block; font: inherit; font-style: normal; color: inherit; animation: flap .45s var(--spring) }
+@keyframes flap { from { transform: translateY(-30%) scaleY(.6); opacity: .3 } }
+/* the panel's tabs: the next pane slides in from the side of the tab you pressed */
+.dpane { animation: rise .45s var(--spring) backwards }
+.dpane.fwd { animation-name: from-right } .dpane.back { animation-name: from-left }
+@keyframes from-right { from { opacity: 0; transform: translateX(28px) } }
+@keyframes from-left { from { opacity: 0; transform: translateX(-28px) } }
+.door.enter .dpane .mod, .door.enter .dpane .dact { animation: none }
+.door.enter > .dpane:first-of-type { animation: unfold .75s .16s var(--spring) backwards }
+.kiosk .dact { min-height: 0; overflow: auto; align-content: start }
+.kiosk .dact .afeed { max-height: none }
+.pfoot { display: flex; flex-direction: column; align-items: center; gap: 6px; justify-content: center; padding-top: 6px } .person.enter .pfoot { animation: rise .6s .5s var(--spring) backwards }
+.toast { outline: 1px solid #2A2A2E; outline-offset: -1px }
+
+/* ── without the server: the door keeps going with the device's list ── */
+.dev em.up { color: var(--sig-line) }
+.kres .saved { font: 500 12px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--sig); display: inline-flex; align-items: center; gap: 8px }
+.kres .saved::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--sig); box-shadow: 0 0 6px var(--sig); animation: pilot 2.4s ease-in-out infinite }
+/* what the queue found when it went up: a black plate with a raspberry pilot, like the toasts */
+.dclash { background: var(--screen); color: #F2F2F0; padding: 12px 14px; box-shadow: inset 0 0 0 2px var(--used); animation: unfold .6s var(--spring) }
+.dclash .modhead { margin: 0 0 6px } .dclash h2 { color: #F2F2F0 }
+.dclash h2::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 10px; vertical-align: middle; border-radius: 50%; background: var(--used); box-shadow: 0 0 8px var(--used) }
+.dclash ol { list-style: none; margin: 0; padding: 0 }
+.dclash li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 7px 0; font-size: 14px }
+.dclash li + li { border-top: 1px dashed #2A2A2E }
+.dclash b { font: 900 20px/1 var(--f-dot); color: var(--used) }
+.dclash span { overflow-wrap: anywhere } .dclash strong { margin-right: 8px }
+
+/* ── Own picker: never the system dropdown ──
+   The key is the same plate as the field next to it (height, border, fill, 3px corners), so a row of
+   fields reads as one: 38 in forms, 32 in rows and cells, 36 on the wall, 44 on the door's bar. The
+   mark sits inset in the plate with the same gap on top, bottom and left. */
+.pick { --h: 38px; --mk: 30px; --in: 4px; position: relative; display: flex; align-items: center; gap: 9px; width: 100%; min-width: 0; height: var(--h);
+  padding: 0 10px 0 var(--in); text-align: left; cursor: pointer; font: 500 13px var(--f-ui); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 3px; background: var(--mod2); transition: border-color .15s, box-shadow .15s }
+.pick:not(:has(.pk-lead)) { padding-left: 10px }
+.pick:hover:not(:disabled) { border-color: color-mix(in srgb, var(--sig-line) 55%, var(--line)) }
+.pick:focus-visible { outline: 2px solid var(--sig); outline-offset: 2px }
+.pick.open { border-color: var(--sig-line) }
+.pick:disabled { opacity: .45; cursor: default }
+.pick .pk-txt, .pk-opt .pk-txt { display: flex; flex-direction: column; justify-content: center; gap: 1px; min-width: 0; flex: 1; font: inherit; letter-spacing: normal; text-transform: none; color: inherit }
+.pick .pk-txt b { font: inherit; font-weight: 500; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.pk-txt small { font: 500 9px/1.2 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.pk-chev { flex: none; width: 10px; height: 6px; margin-left: 2px; fill: currentColor; opacity: .55; transition: transform .25s var(--spring), opacity .15s }
+.pick:hover .pk-chev { opacity: .9 }
+.pick.open .pk-chev { transform: rotate(180deg); fill: var(--sig-line); opacity: 1 }
+.pick .pk-lead { --mk: inherit }
+.pick.sm { --h: 32px; --mk: 24px; --in: 3px; gap: 8px; font-size: 12px; padding-right: 8px }
+.pick.sm .pk-txt small { display: none }
+.pick.lg { --h: 44px; --mk: 34px; --in: 4px; font: 600 15px var(--f-ui); padding-right: 12px }
+.pick.lg .pk-txt b { font-weight: 600 }
+.pick.dark { background: #161618; border-color: #29292D; color: #F2F2F0 } .pick.dark .pk-txt small { color: #8A8A90 }
+.pick.dark.open { border-color: var(--sig) } .pick.dark.open .pk-chev { fill: var(--sig) }
+.pick.kev { --h: 36px; --mk: 28px; flex: 1 1 220px; max-width: 360px; padding-top: 0; padding-bottom: 0 }
+.cell .pick { width: auto; min-width: 140px; max-width: 200px }
+.trow .pick .pk-txt b { font-size: 12px }
+
+/* the list: a plate under (or over) the key on a wide screen, a sheet from the bottom on a phone */
+.pk-layer { position: fixed; inset: 0; z-index: 90; pointer-events: none }
+.pk-scrim { position: absolute; inset: 0; background: rgba(8, 8, 9, .4); pointer-events: auto; animation: fadein .2s ease-out }
+.pk-layer.out .pk-scrim { animation: fadeout .16s ease-in forwards }
+.pk-sheet { position: fixed; pointer-events: auto; display: flex; flex-direction: column; overflow: hidden; background: var(--mod); color: var(--ink); border: 1px solid var(--line); border-radius: 3px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 14px 36px rgba(0, 0, 0, .18); transform-origin: top center; animation: pkdrop .2s var(--spring) }
+.pk-sheet.up { transform-origin: bottom center }
+.pk-layer.out .pk-sheet { animation: pkfade .14s ease-in forwards }
+.pk-sheet.dark { background: #111113; color: #F2F2F0; border-color: #29292D; box-shadow: 0 14px 40px rgba(0, 0, 0, .5) } .pk-sheet.dark .pk-txt small { color: #8A8A90 }
+.pk-q { flex: none; margin: 4px 4px 0; height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 3px; background: var(--mod2); color: inherit; font: 500 13px var(--f-ui) }
+.pk-q:focus-visible { outline: 2px solid var(--sig); outline-offset: 0 }
+.pk-sheet.dark .pk-q { background: #1B1B1E; border-color: #29292D }
+.pk-list { position: relative; list-style: none; margin: 0; padding: 4px; overflow-y: auto; overscroll-behavior: contain; outline: none; scroll-padding: 4px }
+.pk-opt { --mk: 30px; display: grid; grid-template-columns: 6px auto minmax(0, 1fr); align-items: center; column-gap: 10px; min-height: 42px; padding: 5px 10px 5px 8px; border-radius: 2px; cursor: pointer; font: 500 13px var(--f-ui) }
+.pk-opt:not(:has(.pk-lead)) { grid-template-columns: 6px minmax(0, 1fr) }
+.pk-opt + .pk-opt { margin-top: 1px }
+.pk-opt .pk-txt b { font-weight: 500; line-height: 1.25; overflow-wrap: anywhere }
+.pk-opt .led { width: 6px; height: 6px; border-radius: 50%; background: var(--line); transition: background .15s, box-shadow .15s }
+.pk-opt.act { background: var(--mod2) } .pk-sheet.dark .pk-opt.act { background: #1D1D20 }
+.pk-opt[aria-selected="true"] .led { background: var(--sig); box-shadow: 0 0 6px var(--sig) }
+.pk-opt[aria-selected="true"] .pk-txt b { color: var(--sig-line) } .pk-sheet.dark .pk-opt[aria-selected="true"] .pk-txt b { color: var(--sig) }
+.pk-group { padding: 10px 10px 4px; font: 500 9px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--soft) }
+.pk-none { padding: 16px; text-align: center; font: 900 28px var(--f-dot); color: var(--soft); opacity: .5 }
+
+.pk-layer.pk-phone .pk-sheet { left: 0; right: 0; bottom: 0; max-height: 76vh; border-radius: 0; border-width: 1px 0 0; padding-bottom: max(8px, env(safe-area-inset-bottom)); animation: pkrise .34s var(--spring);
+  --cut: 9px; -webkit-mask: radial-gradient(circle var(--cut) at 0 0, #0000 98%, #000) top left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 0, #0000 98%, #000) top right / 51% 51% no-repeat, linear-gradient(#000, #000) bottom / 100% 50% no-repeat;
+  mask: radial-gradient(circle var(--cut) at 0 0, #0000 98%, #000) top left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 0, #0000 98%, #000) top right / 51% 51% no-repeat, linear-gradient(#000, #000) bottom / 100% 50% no-repeat }
+.pk-layer.pk-phone.out .pk-sheet { animation: pksink .2s ease-in forwards }
+.pk-head { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 16px 8px 18px }
+.pk-head b { font: 500 10px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--soft) }
+.pk-grip { position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; background: radial-gradient(circle, var(--soft) 1.3px, transparent 1.8px) 0 0 / 5.7px 4px repeat-x; opacity: .6 }
+.pk-layer.pk-phone .pk-q { margin: 4px 12px 4px; height: 44px; font-size: 16px }
+.pk-layer.pk-phone .pk-list { padding: 4px 8px }
+.pk-layer.pk-phone .pk-opt { --mk: 38px; min-height: 56px; column-gap: 12px; padding: 7px 12px 7px 10px; font-size: 16px }
+.pk-layer.pk-phone .pk-opt .pk-txt small { font-size: 10px }
+@keyframes pkdrop { from { opacity: 0; transform: scaleY(.94) translateY(-4px) } }
+@keyframes pkfade { to { opacity: 0; transform: scaleY(.97) } }
+@keyframes pkrise { from { transform: translateY(100%) } }
+@keyframes pksink { to { transform: translateY(100%) } }
+@keyframes fadein { from { opacity: 0 } }
+@keyframes fadeout { to { opacity: 0 } }
+
+/* marks: the event's date plate, a person's initials, the background drawn small, the pilot.
+   One size variable (--mk) so every mark lines up in the key and in the list. */
+.pk-lead { flex: none; display: inline-flex; letter-spacing: normal; text-transform: none }
+.pk-lead .mk-date, .pk-lead .mk-ini, .pk-lead .mk-pilot { width: var(--mk, 30px); height: var(--mk, 30px); border-radius: 2px; background: var(--screen); color: var(--sig); display: inline-flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; letter-spacing: normal }
+.pk-lead .mk-date b { font: 900 calc(var(--mk, 30px) * .42)/1 var(--f-dot) } .pk-lead .mk-date i { font: normal 500 calc(var(--mk, 30px) * .2)/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: #8A8A90; margin-top: 2px }
+.pk-lead .mk-ini { font: 900 calc(var(--mk, 30px) * .4)/1 var(--f-dot); color: var(--sig) }
+.pk-lead .mk-bg { width: calc(var(--mk, 30px) * 1.5); height: var(--mk, 30px); border-radius: 2px; overflow: hidden; position: relative; background: var(--screen) }
+.pk-lead .mk-bg canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.pk-lead .mk-pilot::after { content: ""; width: calc(var(--mk, 30px) * .24); height: calc(var(--mk, 30px) * .24); border-radius: 50%; background: #3A3A3F }
+.pk-lead .mk-pilot.lit::after { background: var(--sig); box-shadow: 0 0 7px var(--sig); animation: pilot 2.4s ease-in-out infinite }
+.pick.sm .mk-date i { display: none }
+.pk-layer.out, .pk-layer.out * { pointer-events: none !important }
+
+/* ── Door, admin and person hardening ── */
+/* «Anulado»: violet-blue (the «justificado» colour of Adê), far from gold and raspberry */
+:root { --void: #8F8CF0 }
+.kres.void { border-color: var(--void); background: color-mix(in srgb, var(--void) 14%, #161618) } .kres.void strong { color: var(--void) }
+.dres.void { border-color: var(--void) } .dres.void b { color: var(--void) }
+.pill.void { color: var(--void) }
+.trow.void .t-id b, .trow.void span { color: var(--soft); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--void) 70%, transparent) }
+.screen strong.v, .rnums b.v { color: var(--void) }
+.tk.void .stamp { border-color: var(--void); color: var(--void) }
+.tk.void canvas.bg { opacity: .55 }
+
+/* the door's answer fills the whole screen for a moment: readable from a metre away, in a loud room */
+.dflash { position: fixed; inset: 0; z-index: 80; pointer-events: none; animation: dflash .9s ease-out forwards }
+.dflash.ok { background: radial-gradient(ellipse at center, color-mix(in srgb, var(--ok) 10%, transparent) 30%, color-mix(in srgb, var(--ok) 55%, transparent)); box-shadow: inset 0 0 0 12px var(--ok) }
+.dflash.again, .dflash.none, .dflash.error { background: radial-gradient(ellipse at center, color-mix(in srgb, var(--used) 12%, transparent) 30%, color-mix(in srgb, var(--used) 60%, transparent)); box-shadow: inset 0 0 0 12px var(--used) }
+.dflash.other { background: radial-gradient(ellipse at center, color-mix(in srgb, var(--sig) 10%, transparent) 30%, color-mix(in srgb, var(--sig) 55%, transparent)); box-shadow: inset 0 0 0 12px var(--sig) }
+.dflash.void { background: radial-gradient(ellipse at center, color-mix(in srgb, var(--void) 12%, transparent) 30%, color-mix(in srgb, var(--void) 60%, transparent)); box-shadow: inset 0 0 0 12px var(--void) }
+@keyframes dflash { from { opacity: 1 } 35% { opacity: .9 } to { opacity: 0 } }
+@keyframes dflash-still { from { opacity: 1 } to { opacity: 0 } }
+/* with reduced motion it does not fade or move: it is there, and then it is not */
+@media (prefers-reduced-motion: reduce) { .dflash { animation: dflash-still .8s steps(1, end) forwards !important } }
+.reskeys { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 4px }
+.reskeys .key { height: 46px; padding: 0 16px; font-size: 15px }
+.kres .reskeys .key:not(.go) { background: #202023; border-color: #29292D; color: #F2F2F0 }
+/* battery: only when it is low, as a raspberry pilot in the header */
+.tag.dbat { display: inline-flex; align-items: center; gap: 7px; color: var(--used) }
+.tag.dbat .led { width: 7px; height: 7px; border-radius: 50%; background: var(--used); box-shadow: 0 0 6px var(--used); animation: pilot 2.4s ease-in-out infinite }
+
+/* «Comprobar»: the one-minute check, one pilot per line */
+.dcheck { background: var(--screen); color: #F2F2F0; padding: 14px 16px; animation: unfold .6s var(--spring);
+  --cut: 7px; -webkit-mask: radial-gradient(circle var(--cut) at 0 0, #0000 98%, #000) top left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 0, #0000 98%, #000) top right / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 0 100%, #0000 98%, #000) bottom left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 100%, #0000 98%, #000) bottom right / 51% 51% no-repeat;
+  mask: radial-gradient(circle var(--cut) at 0 0, #0000 98%, #000) top left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 0, #0000 98%, #000) top right / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 0 100%, #0000 98%, #000) bottom left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 100%, #0000 98%, #000) bottom right / 51% 51% no-repeat }
+.dcheck .modhead { margin-bottom: 8px } .dcheck h2 { color: #F2F2F0 }
+.dcheck .key { background: #202023; border-color: #29292D; color: #F2F2F0 }
+.dcheck ol { list-style: none; margin: 0; padding: 0 }
+.dcheck li { display: grid; grid-template-columns: 8px minmax(90px, auto) minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 9px 0; font-size: 14px }
+.dcheck li + li { border-top: 1px dashed #2A2A2E }
+.dcheck li .led { width: 8px; height: 8px; border-radius: 50% }
+.dcheck li.ok .led { background: var(--sig); box-shadow: 0 0 7px var(--sig) }
+.dcheck li.no .led { background: var(--used); box-shadow: 0 0 7px var(--used) }
+.dcheck li b { font-weight: 600 } .dcheck li > span:not(.led) { font: 500 12px var(--f-mono); color: #A8A8AE; overflow-wrap: anywhere }
+@media (max-width: 560px) { .dcheck li { grid-template-columns: 8px minmax(0, 1fr) auto } .dcheck li > span:not(.led) { grid-column: 2 / 4; grid-row: 2 } }
+
+/* the list: «Todos · n» opens the group's numbers so the door can pick who is here */
+.dgl li.picking { background: color-mix(in srgb, var(--sig) 7%, transparent) }
+.dnum.pk { border-style: dashed; color: var(--soft); border-color: var(--line) }
+.dnum.pk[aria-pressed="true"] { border-style: solid; background: var(--sig); border-color: var(--sig); color: var(--sig-ink) }
+.dpick { display: flex; flex-direction: column; gap: 6px; align-items: stretch }
+.dpick .key { height: 40px; justify-content: center }
+@media (max-width: 560px) { .dgl li.picking { grid-template-columns: minmax(0, 1fr) } .dpick { flex-direction: row } .dpick .key { flex: 1 } }
+
+/* admin: one admin only, a missing backup copy, a repeated receipt: a pilot and a line, never a box of red */
+.hint { display: inline-flex; align-items: center; gap: 7px; font: 500 10px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--soft) }
+.hint .led { width: 7px; height: 7px; border-radius: 50%; background: var(--soft); flex: none }
+.hint.warn { color: var(--sig-line) } .hint.warn .led { background: var(--sig); box-shadow: 0 0 6px var(--sig); animation: pilot 2.4s ease-in-out infinite }
+.warnbox { margin-top: 12px; padding: 12px 14px; background: var(--screen); color: #F2F2F0; display: flex; flex-direction: column; gap: 10px; box-shadow: inset 0 0 0 2px var(--sig); border-radius: 3px }
+.warnbox ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px }
+.warnbox li { display: flex; gap: 10px; align-items: baseline; overflow-wrap: anywhere }
+.warnbox li .led { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--sig); box-shadow: 0 0 6px var(--sig); transform: translateY(-1px) }
+.warnbox .row { display: flex; gap: 8px; flex-wrap: wrap }
+.warnbox .key:not(.go) { background: #202023; border-color: #29292D; color: #F2F2F0 }
+.key.toggle { justify-content: flex-start }
+.key.toggle[aria-pressed="true"] { border-color: var(--sig-line) }
+.ev .where { font: 500 11px var(--f-mono); color: #A8A8AE; overflow-wrap: anywhere }
+.ev .cnt.over, .ev .cnt.over i { color: var(--used) }
+
+/* «Preparar puerta»: the code as a QR on the black plate, with its countdown */
+.secret.pair .row { align-items: center; flex-wrap: nowrap }
+.pairqr { flex: none; display: block; width: 148px; height: 148px; padding: 8px; background: #000; border-radius: 3px; box-shadow: inset 0 0 0 1px #29292D }
+.pairqr .pq { width: 100%; height: 100%; display: block }
+.pairqr .pq .d, .pairqr .pq .fi { fill: #F2F2F0 } .pairqr .pq .fr { fill: none; stroke: var(--sig) }
+.pairtx { min-width: 0; display: flex; flex-direction: column; gap: 8px }
+.pairtx .pin { font-size: 28px }
+@media (max-width: 480px) { .secret.pair .row { flex-wrap: wrap } .pairqr { width: 100%; height: auto; aspect-ratio: 1; max-width: 240px } }
+.people.devs { margin-top: 14px }
+
+/* report */
+.rnums { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 14px 0 6px }
+.rnums div { display: flex; flex-direction: column; gap: 4px }
+.rnums span { font: 500 10px var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--soft) }
+.rnums b { font: 900 30px/1 var(--f-dot) } .rnums b.g { color: var(--sig-line) }
+.rnums b i { font: 500 12px var(--f-mono); font-style: normal; color: var(--soft); margin-left: 4px }
+.rslots { display: flex; align-items: flex-end; gap: 3px; height: 92px; padding: 10px 0 18px; overflow: hidden }
+.rslots div { position: relative; flex: 1 1 0; min-width: 4px; height: 100%; display: flex; align-items: flex-end }
+.rslots i { display: block; width: 100%; min-height: 2px; background: repeating-linear-gradient(to top, var(--sig) 0 3px, transparent 3px 5px) }
+.rslots small { position: absolute; top: 100%; left: 0; margin-top: 4px; font: 500 9px var(--f-mono); color: var(--soft); white-space: nowrap }
+.rdoors { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; padding: 8px 0 }
+.rdoors span { display: inline-flex; align-items: baseline; gap: 6px } .rdoors b { font: 900 18px/1 var(--f-dot); color: var(--sig-line) }
+.rmiss { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 6px }
+.rmiss summary { cursor: pointer; font: 500 11px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--soft) }
+.rmiss ol { list-style: none; margin: 8px 0 0; padding: 0; columns: 2 220px; column-gap: 24px }
+.rmiss li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; break-inside: avoid; font-size: 13px }
+.rmiss li span { font: 500 11px var(--f-mono); color: var(--soft); white-space: nowrap }
+
+/* log and backup */
+.backup { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; margin-bottom: 12px }
+.backup > .led { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 6px var(--ok) }
+.backup > span:not(.led) { flex: 1 1 200px; min-width: 0 }
+.backup.old > .led { background: var(--sig); box-shadow: 0 0 6px var(--sig); animation: pilot 2.4s ease-in-out infinite }
+.loglist { list-style: none; margin: 10px 0 0; padding: 0; max-height: 420px; overflow-y: auto; overscroll-behavior: contain }
+.loglist li { display: grid; grid-template-columns: 112px minmax(0, auto) minmax(0, 1fr); gap: 2px 10px; padding: 8px 2px; font-size: 13px; align-items: baseline; position: relative }
+.loglist li + li::before { content: ""; position: absolute; top: -2px; left: 0; right: 0; height: 4px; background: radial-gradient(circle, var(--line) 1.3px, transparent 1.8px) 0 0 / 9px 4px repeat-x }
+.loglist time { font: 500 11px var(--f-mono); color: var(--soft) }
+.loglist b { font-weight: 600 } .loglist small { grid-column: 3; font: 500 11px var(--f-mono); color: var(--soft); overflow-wrap: anywhere }
+.loglist .dnone { display: block; text-align: center; font: 900 28px var(--f-dot); color: var(--soft); opacity: .5 }
+@media (max-width: 560px) { .loglist li { grid-template-columns: minmax(0, auto) minmax(0, 1fr) } .loglist time { grid-column: 1 / 3 } .loglist small { grid-column: 1 / 3 } }
+
+/* the person: inside Instagram & co., the way out to the real browser */
+.inapp { position: sticky; top: 0; z-index: 40; margin: -8px auto 14px; max-width: 420px; background: #000; color: #F2F2F0; padding: 12px 14px; display: grid; grid-template-columns: 8px minmax(0, 1fr); gap: 8px 12px; align-items: start;
+  box-shadow: inset 0 0 0 1px #2A2A2E, 0 10px 30px rgba(0, 0, 0, .25);
+  --cut: 7px; -webkit-mask: radial-gradient(circle var(--cut) at 0 0, #0000 98%, #000) top left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 0, #0000 98%, #000) top right / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 0 100%, #0000 98%, #000) bottom left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 100%, #0000 98%, #000) bottom right / 51% 51% no-repeat;
+  mask: radial-gradient(circle var(--cut) at 0 0, #0000 98%, #000) top left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 0, #0000 98%, #000) top right / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 0 100%, #0000 98%, #000) bottom left / 51% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 100%, #0000 98%, #000) bottom right / 51% 51% no-repeat }
+.inapp > .led { width: 8px; height: 8px; border-radius: 50%; background: var(--sig); box-shadow: 0 0 7px var(--sig); margin-top: 5px; animation: pilot 2.4s ease-in-out infinite }
+.inapp p { margin: 0; font-size: 13.5px; line-height: 1.4 }
+.inapp .row { grid-column: 2; display: flex; gap: 6px; flex-wrap: wrap }
+.inapp .key { background: #202023; border-color: #29292D; color: #F2F2F0 } .inapp .key.go { background: var(--sig); color: var(--sig-ink); border-color: var(--sig) }
+.inapp .key.ghost { background: transparent; border-color: transparent; color: #8A8A90 }
+
+/* «Cambió la hora»: on the ticket and as a plate above them, until «Entendido» */
+.tk .kv.moved span { color: var(--sig-line) }
+.tk .kv.moved span::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: var(--sig); box-shadow: 0 0 6px var(--sig); animation: pilot 2.4s ease-in-out infinite }
+.moved-note { background: var(--screen); color: #F2F2F0; padding: 12px 14px; display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 12px; align-items: center; box-shadow: inset 0 0 0 2px var(--sig); animation: rise .6s var(--spring) backwards; border-radius: 3px }
+.moved-note > .led { width: 8px; height: 8px; border-radius: 50%; background: var(--sig); box-shadow: 0 0 7px var(--sig) }
+.moved-note p { margin: 0; display: flex; flex-direction: column; gap: 3px; min-width: 0 }
+.moved-note b { font-weight: 600; overflow-wrap: anywhere } .moved-note small { font: 500 11px var(--f-mono); color: #A8A8AE }
+
+/* the person's events: where, into the calendar, on the map */
+.evstrip { display: flex; flex-direction: column; background: color-mix(in srgb, var(--mod) 82%, transparent); border-radius: 3px; padding: 4px 14px; animation: rise .6s .4s var(--spring) backwards }
+.evrow { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; padding: 10px 0; position: relative }
+.evrow + .evrow::before { content: ""; position: absolute; top: -2px; left: 0; right: 0; height: 4px; background: radial-gradient(circle, var(--line) 1.3px, transparent 1.8px) 0 0 / 9px 4px repeat-x }
+.evrow > div:first-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 180px }
+.evrow b { font-weight: 600; overflow-wrap: anywhere } .evrow span { font: 500 11px var(--f-mono); color: var(--soft); overflow-wrap: anywhere }
+.evrow .row { display: flex; gap: 6px }
+
+/* quiet: a phone that cannot keep up gets a still foil and no decorative motion; the door's answers
+   (flash, sound, vibration) stay */
+html.quiet *:not(.dflash), html.quiet *::before, html.quiet *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important }
+.rnums b.over { color: var(--used) }
+
+/* ── workspaces (one per client), messages, sharing and passing ── */
+.wspick { min-width: 0; max-width: 220px }
+.screen strong i.cap { font: 500 12px var(--f-mono); font-style: normal; color: #8A8A90; margin-left: 4px }
+.wsbar { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; padding: 10px 14px; background: var(--screen); color: #F2F2F0; border-radius: 3px; font: 500 12px var(--f-mono); letter-spacing: .04em; box-shadow: inset 0 0 0 2px var(--sig) }
+.wsbar > .led { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--sig); box-shadow: 0 0 7px var(--sig); animation: pilot 2.4s ease-in-out infinite }
+.wsbar b { font: 600 13px var(--f-ui); letter-spacing: 0 }
+.wsbar span:not(.led) { color: #C8C8CC }
+.wsbar span:last-child:not(:nth-child(3)) { color: var(--sig); text-transform: uppercase; letter-spacing: .12em; font-size: 11px }
+.wsbar.shut { box-shadow: inset 0 0 0 2px var(--void) } .wsbar.shut > .led { background: var(--void); box-shadow: 0 0 7px var(--void); animation: none }
+.wsbar.shut span:last-child:not(:nth-child(3)) { color: var(--void) }
+.spaces .prow { align-items: center }
+.spaces .prow.shut .nm b { color: var(--soft) }
+.spaces .nm[aria-pressed="true"] b, .tpls .nm[aria-pressed="true"] b { color: var(--sig-line) }
+.tpls .nm b { display: inline-flex; align-items: center; gap: 8px }
+.tpls .nm b .led { width: 7px; height: 7px; border-radius: 50%; background: var(--sig); box-shadow: 0 0 6px var(--sig) }
+.tpls .nm small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--f-ui); font-size: 12px }
+.fld textarea, .compose textarea { font: 500 13px/1.45 var(--f-ui); padding: 9px 10px; border-radius: 3px; border: 1px solid var(--line); background: var(--mod2); color: var(--ink); width: 100%; min-width: 0; resize: vertical }
+.fld.wide { flex: 1 1 100% }
+.gaps { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 6px }
+.gaps .chip { font-family: var(--f-mono); font-size: 11px }
+.compose { margin-top: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--line); border-radius: 3px; background: color-mix(in srgb, var(--mod2) 55%, transparent); animation: rise .45s var(--spring) backwards }
+.compose .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+.compose .row > b { flex: 1 1 160px; min-width: 0; font-weight: 600; overflow-wrap: anywhere }
+.compose .inl { display: flex; gap: 6px; flex: 1 1 220px; min-width: 0 }
+.compose .inl input { flex: 1; min-width: 0; height: 32px; font: 500 13px var(--f-ui); padding: 0 10px; border: 1px solid var(--line); border-radius: 3px; background: var(--mod2); color: var(--ink) }
+/* a valid ticket's row under it: shown live, or handed over */
+/* «Añadir a Apple Wallet»: Apple's black badge, as Wallet asks it to look */
+.stack > .wl { margin-top: -12px; align-self: center; display: inline-flex; align-items: center; gap: 9px; height: 44px; padding: 0 16px 0 12px;
+  border-radius: 9px; background: #000; color: #fff; border: 1px solid #A6A6A6; text-decoration: none; animation: rise .6s .5s var(--spring) backwards;
+  font: 500 17px/1 -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; letter-spacing: -.01em; -webkit-tap-highlight-color: transparent }
+.stack > .wl svg { width: 28px; height: 22px; flex: none }
+.stack > .wl span { display: flex; flex-direction: column; gap: 2px }
+.stack > .wl small { font-size: 10px; font-weight: 400; letter-spacing: 0 }
+.stack > .wl:active { transform: scale(.97) }
+.stack > .wl:focus-visible { outline: 2px solid var(--sig); outline-offset: 3px }
+.stack > .give { margin-top: -12px; display: flex; gap: 8px; flex-wrap: wrap; animation: rise .6s .45s var(--spring) backwards }
+.give .gv { display: flex; gap: 4px; flex: 1 1 150px; min-width: 0 }
+.give .gv > .key:first-child { flex: 1; min-width: 0; justify-content: center }
+.give .gv.on > .key:first-child { box-shadow: inset 0 0 0 1px var(--sig) }
+.give .key .led.on { background: var(--sig); box-shadow: 0 0 6px var(--sig) }
+.moved-note.mine small { overflow-wrap: anywhere }
+.moved-note .row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end }
+@media (max-width: 420px) { .moved-note { grid-template-columns: 8px minmax(0, 1fr) } .moved-note .row { grid-column: 1 / 3 } }
+.who .from { display: flex; flex-direction: column; gap: 2px }
+.who .from small { font: 500 10px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--soft) }
+.gate-ev { margin: 0 0 12px; display: flex; flex-direction: column; gap: 3px; text-align: center }
+.gate-ev b { font-size: 17px; font-weight: 600 } .gate-ev span { font: 500 12px var(--f-mono); color: var(--tk-soft) }
+.give .gv > .key { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.tplform { margin-top: 14px }
+
+/* Workspaces → backgrounds each customer may use */
+.fld.bgset { flex: 1 1 100% }
+.bgtiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 6px }
+.bgtile { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 9px 6px 6px; border: 1px solid var(--line); border-radius: 3px; background: var(--mod2); color: var(--ink); cursor: pointer; text-align: left; transition: border-color .15s, opacity .15s }
+.bgtile .mk-bg { flex: none; width: 36px; height: 24px; border-radius: 2px; overflow: hidden; position: relative; background: var(--screen); transition: filter .2s, opacity .2s }
+.bgtile .mk-bg canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.fld .bgtile > span:not(.mk-bg):not(.led) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 12px var(--f-ui); letter-spacing: 0; text-transform: none; color: inherit }
+.fld .bgtile > .led { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--line) }
+.bgtile[aria-pressed="true"] { border-color: var(--sig-line) }
+.fld .bgtile[aria-pressed="true"] > .led { background: var(--sig); box-shadow: 0 0 6px var(--sig) }
+.bgtile[aria-pressed="false"] { color: var(--soft) }
+.bgtile[aria-pressed="false"] .mk-bg { filter: grayscale(1); opacity: .4 }
+.bgtile:disabled { cursor: default }
+.bgtile:focus-visible { outline: 2px solid var(--sig); outline-offset: 1px }
+/* «Escena viva»: the key's light says whether the ticket's scene moves */
+.livekey { white-space: nowrap }
+.t-bg .livekey { align-self: flex-start }
+.trow .live-note { font: 500 10px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--soft) }
+/* own identities (a client's): a wider tile with a gold edge; its light is a diamond, like the mark in the workspace list */
+.fld.bgset.own .bgtiles { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) }
+.bgtile.own { border-style: dashed }
+.bgtile.own[aria-pressed="true"] { border-style: solid; border-color: var(--sig) }
+.fld .bgtile.own > span:not(.mk-bg):not(.led) { display: flex; flex-direction: column; gap: 1px }
+.fld .bgtile.own small { font: 500 9.5px var(--f-mono); letter-spacing: .06em; color: var(--soft); text-transform: none; overflow: hidden; text-overflow: ellipsis }
+.fld .bgtile.own > .led { border-radius: 1px; transform: rotate(45deg) }
+.bgtile.own .mk-bg { width: 48px }

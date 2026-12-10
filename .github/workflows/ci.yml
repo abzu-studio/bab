@@ -1,0 +1,66 @@
+# CI for every PR and for main: lint, types, tests, build, size budget, PHP and shell, and the same
+# API suite against the local server (Node) and against the production stack (empty PHP + MySQL).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run size-check
+      - name: API against Node
+        run: |
+          BAB_IDENTITIES=tests/fixtures/identities BAB_SETUP_CODE=ci-setup-code BAB_DATA="$(mktemp -d)" PORT=8791 npx tsx src/server/main.ts &
+          for _ in $(seq 50); do curl -s http://127.0.0.1:8791/api/health >/dev/null && break; sleep 0.2; done
+          node scripts/api-check.mjs http://127.0.0.1:8791 ci-setup-code
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: dist, retention-days: 3 }
+
+  php:
+    runs-on: ubuntu-latest
+    needs: web
+    services:
+      mysql:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: root-ci
+          MARIADB_DATABASE: bab_ci
+          MARIADB_USER: bab
+          MARIADB_PASSWORD: ci-pass-1
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: pdo_mysql, openssl, zip, coverage: none }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: PHP syntax
+        run: for f in php/*.php scripts/*.php; do php -l "$f"; done
+      - name: shellcheck
+        run: shellcheck scripts/*.sh
+      - uses: actions/download-artifact@v4
+        with: { name: dist, path: dist }
+      - name: API against PHP + MySQL
+        run: scripts/php-check.sh bab_ci bab ci-pass-1

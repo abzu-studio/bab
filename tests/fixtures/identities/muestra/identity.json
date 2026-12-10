@@ -1,0 +1,2 @@
+{ "id": "muestra", "name": "Muestra", "en": "Sample", "theme": true,
+  "wallet": { "bg": "rgb(12,48,84)", "fg": "rgb(255,255,255)", "label": "rgb(240,192,36)" } }

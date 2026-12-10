@@ -1,0 +1,73 @@
+# Weekly release: every Monday at 12:00 UTC (the notes' date uses the repository variable RELEASE_TZ),
+# if main has new commits: runs the tests, bumps the version (minor), writes the CHANGELOG, tags vX.Y.Z
+# and publishes a GitHub release with the notes and the production package attached.
+# It NEVER deploys: each installation updates production separately.
+name: Weekly release
+
+on:
+  schedule:
+    - cron: '0 12 * * 1'
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: 'What to bump (auto = minor)'
+        type: choice
+        options: [auto, patch, minor, major]
+        default: auto
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Prepare version and notes
+        id: v
+        env:
+          RELEASE_TZ: ${{ vars.RELEASE_TZ || 'UTC' }}
+        run: node scripts/weekly-release.mjs --bump "${{ inputs.bump || 'auto' }}"
+      - name: Tests
+        if: steps.v.outputs.skip != 'true'
+        run: |
+          npm ci
+          npm run lint
+          npm run typecheck
+          npm test
+      - name: Production package
+        if: steps.v.outputs.skip != 'true'
+        run: |
+          npm run build
+          rm -rf pkg && mkdir pkg
+          cp -R dist/. pkg/
+          cp php/api.php php/bab.php php/wallet.php php/install.php php/backup.php php/.htaccess pkg/
+          git rev-parse --short HEAD > pkg/RELEASE
+          (cd pkg && zip -qr "../bab-${{ steps.v.outputs.tag }}.zip" .)
+      - name: Commit, tag and release
+        if: steps.v.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.v.outputs.tag }}
+        run: |
+          git config user.name 'Enki'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git diff --quiet -- CHANGELOG.md package.json package-lock.json; then
+            git add CHANGELOG.md package.json package-lock.json
+            git commit -m "Release ${TAG#v}"
+            git push origin HEAD:main
+          fi
+          git tag -a "$TAG" -m "Bâb $TAG"
+          git push origin "$TAG"
+          gh release create "$TAG" "bab-$TAG.zip" --title "Bâb $TAG" --notes-file .release-notes.md --verify-tag

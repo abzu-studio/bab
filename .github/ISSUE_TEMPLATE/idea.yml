@@ -1,0 +1,11 @@
+name: Idea
+description: A new feature for Bâb
+labels: [idea]
+body:
+  - type: textarea
+    id: problem
+    attributes: { label: What problem it solves, description: Who has it and when. }
+    validations: { required: true }
+  - type: textarea
+    id: proposal
+    attributes: { label: How you picture it }

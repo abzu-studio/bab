@@ -1,0 +1,2 @@
+{ "id": "ejemplo", "name": "Ejemplo", "en": "Example", "tag": { "es": "Identidad de ejemplo", "en": "Example identity" }, "theme": true,
+  "wallet": { "bg": "rgb(255,255,255)", "fg": "rgb(17,46,104)", "label": "rgb(12,108,192)" } }
