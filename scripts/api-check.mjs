@@ -278,6 +278,7 @@ r = await A('/api/admin/state'); ok(r.j.people[0].locked === true, 'admin sees l
   // a client's own page background: only Abzu Studio sets it; its people and its admins see it, Abzu Studio's own workspace does not
   r = await C(`/api/admin/workspaces/${wa}`, 'PATCH', { theme: 'ejemplo' }); ok(r.s === 403, 'client cannot set its page background');
   r = await A(`/api/admin/workspaces/${wa}`, 'PATCH', { theme: 'nope' }); ok(r.s === 400 && r.j.error === 'ws_theme', 'unknown page background');
+  r = await A(`/api/admin/workspaces/${wa}`, 'PATCH', { theme: 'papel' }); ok(r.s === 200 && r.j.result.theme === 'papel', 'abzu picks one of Bâb\'s page backgrounds ' + JSON.stringify(r.j.result));
   r = await A(`/api/admin/workspaces/${wa}`, 'PATCH', { theme: 'ejemplo' }); ok(r.s === 200 && r.j.result.theme === 'ejemplo', 'abzu sets the page background ' + JSON.stringify(r.j.result));
   r = await C('/api/admin/state'); ok(r.j.ws.theme === 'ejemplo', 'client admin sees it ' + JSON.stringify(r.j.ws));
   r = await PA('/api/p/me'); ok(r.j.theme === 'ejemplo', 'its person sees it ' + JSON.stringify(r.j.theme));

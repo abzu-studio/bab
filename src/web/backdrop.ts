@@ -3,7 +3,7 @@ import { useEffect, type RefObject } from 'react';
 /* The engine behind a client's own page background (see identities/README.md): one 2D canvas at half resolution, enlarged without
    smoothing like the rest of Bâb's art. What never moves is painted once per size and edition and only slid with the
    tilt; each frame draws only what moves, about 20 times a second, and nothing while the page is hidden. Still with
-   «Reducir movimiento», and a phone that cannot keep up goes quiet (html.quiet), as with «Cromo». */
+   «Reducir movimiento», and a phone that cannot keep up goes quiet (html.quiet), as with Bâb's own (Holo.tsx). */
 
 export type Tilt = { x: number; y: number };
 export type Scene = {

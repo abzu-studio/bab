@@ -31,11 +31,11 @@ const mark = <div className="center"><Wordmark height={36} boot /></div>;
 
 // /panel (or /dashboard) → the door's control panel · /admin → everything else · /t/<enlace> → one person's tickets
 // /s/<enlace> → a shared ticket · /r/<enlace> → a ticket being passed on · anything else → just the mark
-/** Behind everything: Bâb's «Cromo», or the client's own page background when Abzu Studio gave it one. */
+/** Behind everything: the workspace's page background, Bâb's own (Holo.tsx) or a client's when Abzu Studio gave it one. */
 const BACKDROPS = new Map<string, ReturnType<typeof lazy>>();
 function Backdrop() {
   const t = useTheme(), get = t ? identityBackdrop(t) : undefined;
-  if (!t || !get) return <Holo />;
+  if (!t || !get) return <Holo page={t ?? 'tablero'} />;
   if (!BACKDROPS.has(t)) BACKDROPS.set(t, lazy(() => load(get)));
   const Own = BACKDROPS.get(t)!;
   return <Suspense fallback={null}><Own /></Suspense>;

@@ -8,9 +8,11 @@ export type BgId = string;
 /** The exclusive ones (a client's own identity) only reach a workspace when Abzu Studio gives them to it, never through «all». */
 export const bgOwn = (): BgId[] => IDENTITIES.map(i => i.id);
 export const bgIds = (): BgId[] => [...BG_PUBLIC, ...bgOwn()];
-/** A client's own page background (behind everything, instead of Bâb's «Cromo»); only Abzu Studio sets it. */
+/** The page background behind everything, set per workspace by Abzu Studio: one of Bâb's own (the first is the
+ *  default, stored as null) or a client's own identity. */
+export const PAGE_BGS = ['tablero', 'papel', 'umbral'] as const;
 export type ThemeId = string;
-export const themes = (): ThemeId[] => IDENTITIES.filter(i => i.theme).map(i => i.id);
+export const themes = (): ThemeId[] => [...PAGE_BGS.slice(1), ...IDENTITIES.filter(i => i.theme).map(i => i.id)];
 
 export interface BabEvent {
   id: string;

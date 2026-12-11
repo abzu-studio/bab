@@ -43,7 +43,7 @@ Doto/Geist/Geist Mono, gold `#F2A900` as the pilot light, white and black editio
 **glass**, inspired by (never copied from) Liquid Glass (liquidglass.onemorethink.dev). How it fits
 the flat black: glass is **not a texture** or a decorative gradient; it is a transparent lens that
 exists only on **controls**, and what it bends is what is already behind it (the live backgrounds:
-Chrome, Noche Boricua, customer identities). Panels, the black screen and the ticket stay flat.
+Bâb's page backgrounds, Noche Boricua, customer identities). Panels, the black screen and the ticket stay flat.
 
 - **Glass only on controls.** Buttons, tabs, switches, sliders, the travelling pilot light. Panels,
   strips and tickets are flat on their token background. Never a whole glass panel.
