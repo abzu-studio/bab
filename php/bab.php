@@ -11,6 +11,8 @@ declare(strict_types=1);
 const BAB_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no 0/O or 1/I/L
 // the backgrounds for everyone, then the exclusive ones (a client's own identity): those only reach a workspace that
 // Abzu Studio gives them to, never through «all» (NULL)
+/** Bâb's own page backgrounds besides the default «Tablero» (src/core/types.ts PAGE_BGS). */
+const BAB_PAGE_BGS = ['papel', 'umbral'];
 const BAB_BG_PUBLIC = ['agua', 'marquesina', 'lamina', 'ondas', 'boricua', 'guilloche', 'topo', 'estrellas', 'truchet', 'anillos'];
 const BAB_ROLES = ['admin', 'editor', 'puerta'];
 const BAB_MAX_FAILS = 5;
@@ -31,8 +33,8 @@ function bab_identities(): array {
 }
 /** Every background: Bâb's own, then the identities. */
 function bab_bg_all(): array { return [...BAB_BG_PUBLIC, ...array_column(bab_identities(), 'id')]; }
-/** A client's own page background (instead of Bâb's «Cromo»); only Abzu Studio sets it. */
-function bab_themes(): array { return array_column(array_filter(bab_identities(), fn($i) => !empty($i['theme'])), 'id'); }
+/** The page background: Bâb's own besides the default «Tablero» (NULL), or a client's own identity; only Abzu Studio sets it. */
+function bab_themes(): array { return [...BAB_PAGE_BGS, ...array_column(array_filter(bab_identities(), fn($i) => !empty($i['theme'])), 'id')]; }
 const BAB_WS_MAIN = 'abzu'; // everything from before workspaces belongs to Abzu Studio
 const BAB_TPL_KINDS = ['link', 'pin', 'share', 'pass'];
 
@@ -139,7 +141,7 @@ function bab_upgrade(PDO $pdo): void {
   // schema 5: «Escena viva» per ticket (the art moves; on for the tickets from before) and each workspace's default (NULL = on)
   $add('tickets', 'live', 'TINYINT(1) NOT NULL DEFAULT 1');
   $add('workspaces', 'live', 'TINYINT(1) NULL');
-  // schema 6: a client's own page background (NULL = Bâb's «Cromo»)
+  // schema 6: the workspace's page background (NULL = Bâb's «Tablero»)
   $add('workspaces', 'theme', 'VARCHAR(16) NULL');
   q($pdo, "INSERT INTO meta (k, v) VALUES ('schema', ?) ON DUPLICATE KEY UPDATE v = GREATEST(v, VALUES(v))", [BAB_SCHEMA]);
 }

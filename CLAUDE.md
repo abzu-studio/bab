@@ -190,9 +190,10 @@ rotating QRs.
   Workspaces → "Own identity" (customers cannot). A ticket with an identity gets its card stock and
   label (class `ed-<id>`). Line art is built carefully (no sloppy SVGs) and every live background must
   stay smooth on a slow phone.
-- **Page background per workspace**: `workspaces.theme` (null = Bâb's "Cromo"; otherwise the id of an
+- **Page background per workspace**: `workspaces.theme` (null = Bâb's "Tablero"; `papel` or `umbral`, Bâb's
+  other two; otherwise the id of an
   identity with `theme: true`). Only Abzu Studio sets it. `personView`, `shareView`, `passView` and that
-  workspace's admin state receive it; the door keeps "Cromo". `src/web/theme.ts` stores it per route
+  workspace's admin state receive it; the door keeps "Tablero". `src/web/theme.ts` stores it per route
   (so the person's link opens with it before the PIN) and `main.tsx` lazy-loads that identity's
   `Backdrop.tsx`. Shared engine in `src/web/backdrop.ts` (`useBackdrop` + a `Scene`): what is still
   is painted once per size and edition and only slides with the tilt; each frame draws only what
@@ -229,8 +230,9 @@ when redeemed the stub tears off and a «CANJEADO» (redeemed) stamp falls.
 No generic text like "Live" (the connection shows in the mark's circumflex: lit and breathing, or
 off). The admin sections form a single strip separated by dotted perforations, with die-cut corners
 (concave like the ticket's notches), never loose rounded boxes with gaps. Page background (`Holo.tsx`,
-dithered WebGL): "Cromo" at medium intensity, grey liquid chrome over slow waves whose highlight turns
-gold; moves with the phone's tilt or the mouse. Sound (`sound.ts`, "Rubber stamp"): the stub tears and
+dithered WebGL, J 2026-12-11), picked per workspace: "Tablero" (default; the tickets' own LED board, unlit
+dots with the abzu water below and a gold crest), "Papel" (security stock: faint guilloché and a holographic
+thread) or "Umbral" (bâb is a door: gold light coming in under it); all move with the tilt or the mouse. Sound (`sound.ts`, "Rubber stamp"): the stub tears and
 a rubber stamp lands with a dull thump; with the large QR open the dots let go with a tick before the
 stamp. A refusal is a low, muted bell.
 

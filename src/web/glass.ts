@@ -1,6 +1,5 @@
-// Glass on controls. A control registers the parts that wear glass; the page background («Cromo»,
-// Holo.tsx) paints a lens under each one while `html.glass` is on, bending the foil that is really
-// behind it. Without WebGL, with «Reduce motion», on a slow phone (`html.quiet`) or under a customer's
+// Glass on controls. A control registers the parts that wear glass; Bâb's page background (Holo.tsx)
+// paints a lens under each one while `html.glass` is on, bending what is really behind it. Without WebGL, with «Reduce motion», on a slow phone (`html.quiet`) or under a customer's
 // own page background, `html.glass` is off and the same controls stay flat CSS.
 import { useLayoutEffect, type RefObject } from 'react';
 

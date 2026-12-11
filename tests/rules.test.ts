@@ -394,6 +394,9 @@ describe('workspaces', () => {
     const t = R.inWs(db, w.id, false, d => R.issueTickets(d, { personId: p.id, eventId: ev.id, receipt: 'R1', count: 1 }, rand, now))[0];
     expect(R.personView(db, p.id).theme).toBeNull();
     expect(() => R.updateWorkspace(db, w.id, { theme: 'nope' })).toThrow();
+    R.updateWorkspace(db, w.id, { theme: 'umbral' });
+    expect(R.personView(db, p.id).theme).toBe('umbral');
+    expect(() => R.updateWorkspace(db, w.id, { theme: 'tablero' })).toThrow(); // the default is stored as null
     R.updateWorkspace(db, w.id, { theme: 'ejemplo' });
     expect(R.personView(db, p.id).theme).toBe('ejemplo');
     t.shareToken = 'S'.repeat(20);

@@ -49,8 +49,8 @@ const bgOpts = (ids: string[]): Opt[] => BACKGROUNDS.filter(b => ids.includes(b.
 const ALL_BGS = BACKGROUNDS.map(b => b.id);
 /** The backgrounds for everyone (what «all» means), and the exclusive ones: a client's own identity, given only by Abzu Studio. */
 const PUBLIC_BGS = BACKGROUNDS.filter(b => !b.own).map(b => b.id);
-/** The clients' own page backgrounds (only Abzu Studio gives one to a workspace). */
-const THEME_NAME: Record<string, string> = Object.fromEntries(IDS.filter(i => i.theme).map(i => [i.id, i.name]));
+/** Bâb's own page backgrounds besides the default «Tablero», then the clients' own (only Abzu Studio sets one). */
+const themeNames = (): Record<string, string> => ({ papel: L('Papel', 'Paper'), umbral: L('Umbral', 'Threshold'), ...Object.fromEntries(IDS.filter(i => i.theme).map(i => [i.id, i.name])) });
 const sameSet = (a: string[], b: string[]) => a.length === b.length && b.every(x => a.includes(x));
 const roleOpts = (): Opt[] => (['admin', 'editor', 'puerta'] as Role[]).map(r => ({ value: r, label: roleName(r), detail: { admin: L('Todo, cuentas incluidas', 'Everything, accounts too'), editor: L('Todo menos cuentas', 'Everything but accounts'), puerta: L('Solo canjear en el Panel', 'Only redeems in the Dashboard') }[r] }));
 
@@ -681,7 +681,7 @@ function Spaces({ s, run, show, pick }: { s: State; run: Run; show: (m: string, 
           <div key={w.id} className={`prow${w.open ? '' : ' shut'}`} aria-current={w.id === s.ws.id}>
             <button className="nm" onClick={() => open(w)} aria-pressed={edit === w.id}>
               <b>{w.name}</b>
-              <small>{L('Eventos', 'Events')} {used(w.events, w.maxEvents)} · Tickets {used(w.tickets, w.maxTickets)} · {L('Cuentas', 'Accounts')} {w.accounts}{w.bgs && !sameSet(w.bgs.filter(b => PUBLIC_BGS.includes(b)), PUBLIC_BGS) ? ` · ${L('Fondos', 'Backgrounds')}\u00a0${w.bgs.filter(b => PUBLIC_BGS.includes(b)).length}/${PUBLIC_BGS.length}` : ''}{(w.bgs ?? []).filter(b => !PUBLIC_BGS.includes(b)).map(b => ` · ◆\u00a0${bgName(b)}`).join('')}{w.theme ? ` · ◆\u00a0${L('Página', 'Page')}\u00a0${THEME_NAME[w.theme]}` : ''}</small>
+              <small>{L('Eventos', 'Events')} {used(w.events, w.maxEvents)} · Tickets {used(w.tickets, w.maxTickets)} · {L('Cuentas', 'Accounts')} {w.accounts}{w.bgs && !sameSet(w.bgs.filter(b => PUBLIC_BGS.includes(b)), PUBLIC_BGS) ? ` · ${L('Fondos', 'Backgrounds')}\u00a0${w.bgs.filter(b => PUBLIC_BGS.includes(b)).length}/${PUBLIC_BGS.length}` : ''}{(w.bgs ?? []).filter(b => !PUBLIC_BGS.includes(b)).map(b => ` · ◆\u00a0${bgName(b)}`).join('')}{w.theme ? ` · ◆\u00a0${L('Página', 'Page')}\u00a0${themeNames()[w.theme] ?? w.theme}` : ''}</small>
             </button>
             <span className={`pill ${w.open ? 'ok' : 'void'}`}>{wsState(w)}</span>
             <div className="acts">
@@ -717,8 +717,8 @@ function Spaces({ s, run, show, pick }: { s: State; run: Run; show: (m: string, 
               </button>;
             })}
           </div>
-          <div className="fld"><span>{L('Fondo de página', 'Page background')}</span><Pick id="ws-theme" label={L('Fondo de página', 'Page background')} value={f.theme} onChange={v => setF({ ...f, theme: v })} options={[{ value: '', label: L('Cromo · Bâb', 'Chrome · Bâb') }, ...Object.entries(THEME_NAME).map(([value, label]) => ({ value, label }))]} /></div>
         </div>}
+        <div className="fld"><span>{L('Fondo de página', 'Page background')}</span><Pick id="ws-theme" label={L('Fondo de página', 'Page background')} value={f.theme} onChange={v => setF({ ...f, theme: v })} options={[{ value: '', label: L('Tablero', 'Board') }, ...Object.entries(themeNames()).map(([value, label]) => ({ value, label }))]} /></div>
         {f.bgs.length > 1 && <div className="fld"><span>{L('Por defecto', 'Default')}</span><Pick id="ws-bg" label={L('Fondo por defecto', 'Default background')} value={f.bg} onChange={v => setF({ ...f, bg: v })} options={bgOpts(f.bgs)} /></div>}
         {f.bgs.some(canMove) && <div className="fld"><span>{L('Tickets nuevos', 'New tickets')}</span><LiveKey id="ws-live" on={f.live} set={v => setF({ ...f, live: v })} /></div>}
         {!edit && <>
