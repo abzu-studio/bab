@@ -13,7 +13,7 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-uniform vec2 res; uniform float t, px, dark, dpr; uniform vec2 tilt; uniform vec3 bg, tint;
+uniform vec2 res; uniform float t, px, dark, dpr, mode; uniform vec2 tilt; uniform vec3 bg, tint;
 // lenses, in CSS pixels from the top left: x y w h · radius, swell, tinted
 uniform int nl; uniform vec4 lens[${MAX_LENSES}]; uniform vec3 lensP[${MAX_LENSES}];
 float bayer(vec2 c) {
@@ -22,7 +22,7 @@ float bayer(vec2 c) {
   float y = 2. * b.x + 3. * b.y - 4. * b.x * b.y;
   return (4. * x + y + .5) / 16.;
 }
-vec3 foil(vec2 fc) {
+vec3 cromo(vec2 fc) {
   vec2 cell = floor(fc / px);
   vec2 uv = cell * px / res.y;
   float asp = res.x / res.y;
@@ -39,6 +39,78 @@ vec3 foil(vec2 fc) {
   float k = .02 + .2 * smoothstep(.25, 1., v) + .12 * sheen * v;
   float q = floor(k * 5. + bayer(cell)) / 5.;
   return mix(bg, c, q * mix(.34, .5, dark));
+}
+const vec3 GOLD = vec3(.949, .663, 0.);
+// one round dot per cell of pitch device pixels, antialiased at any density
+float dotMask(vec2 fc, float pitch, float r) { vec2 l = (fract(fc / pitch) - .5) * pitch; return clamp(r - length(l) + .5, 0., 1.); }
+// «Tablero»: the page is the ticket's own LED board. Every dot is there, unlit; the abzu water fills
+// the bottom of the board with a thin gold crest, the same water the tickets carry.
+vec3 tablero(vec2 fc) {
+  float P = 6. * dpr;
+  vec2 c = floor(fc / P), uv = (c + .5) * P / res.y;
+  vec3 abzu = dark > .5 ? vec3(.298, .49, 1.) : vec3(.129, .322, .784);
+  vec3 off = mix(bg, dark > .5 ? vec3(1.) : vec3(0.), dark > .5 ? .07 : .07);
+  float sw = .5 * sin(uv.x * 3.1 + t * .35 + tilt.x * 1.5) + .3 * sin(uv.x * 7.3 - t * .5) + .2 * sin(uv.x * 1.3 + t * .2);
+  float level = .17 + .05 * sw + tilt.y * .03, depth = level - uv.y;
+  vec3 lit = off; float on = 0.;
+  if (depth > 0.) {
+    float v = .5 + .5 * sin(uv.x * 11. + uv.y * 17. - t * .45 + sin(uv.y * 9. - uv.x * 5. + t * .3) * 1.6);
+    float b = smoothstep(.3, 1., v) * (1. - depth * 2.2) * .95;
+    float q = floor(b * 4. + bayer(c)) / 4.;
+    lit = mix(off, abzu, q * .85); on = q;
+    if (depth < P / res.y * 1.05) { lit = GOLD; on = 1.; }
+  }
+  float m = dotMask(fc, P, P * (on > 0. ? .36 : .3));
+  return mix(bg, lit, m);
+}
+// «Papel»: security ticket stock. Two guilloché rosettes printed in a faint ink cross into a moiré,
+// and a holographic thread down the right side turns from gold to abzu as the phone tilts. Nothing
+// moves but the light: the lines shift only with the tilt.
+float rosette(vec2 p, float k, float lobes, float ph) {
+  float r = length(p), a = atan(p.y, p.x);
+  float f = r / k + .45 * sin(a * lobes + r / (k * 2.3) + ph);
+  return abs(fract(f) - .5) * k;      // ~distance to the nearest line, in CSS px
+}
+vec3 papel(vec2 fc) {
+  vec2 p = vec2(fc.x, res.y - fc.y) / dpr, R = res / dpr;
+  float lw = .55 / dpr + .25;
+  float a = rosette(p - vec2(-.15 * R.x, 1.1 * R.y) - tilt * 12., 22., 14., tilt.x * .8);
+  float b = rosette(p - vec2(1.15 * R.x, -.1 * R.y) + tilt * 12., 26., 11., tilt.y * .8);
+  float l = max(1. - smoothstep(lw - .5, lw + .5, a), 1. - smoothstep(lw - .5, lw + .5, b));
+  vec3 ink = dark > .5 ? vec3(1.) : vec3(.08, .08, .09);
+  vec3 col = mix(bg, ink, l * (dark > .5 ? .05 : .065));
+  // the thread: 14 px wide, 9% from the right edge, dotted, iridescent with the tilt
+  float tx = R.x * .91, d = abs(p.x - tx);
+  if (d < 7.) {
+    float s = .5 + .5 * sin(p.y * .045 + tilt.x * 5. + tilt.y * 3. + t * .15);
+    vec3 abzu = dark > .5 ? vec3(.298, .49, 1.) : vec3(.129, .322, .784);
+    vec3 holo = mix(abzu, GOLD, smoothstep(.35, .75, s));
+    float m = dotMask(fc - vec2(tx * dpr, 0.), 3.5 * dpr, 1.15 * dpr);
+    col = mix(col, holo, m * (.35 + .5 * s) * (1. - smoothstep(5., 7., d)));
+  }
+  return col;
+}
+// «Umbral»: bâb is a door. The room is dark dots; light comes in under the door at the bottom and
+// opens upward as a wedge of gold dots, breathing very slowly; the tilt moves where the door stands.
+vec3 umbral(vec2 fc) {
+  float P = 6. * dpr;
+  vec2 c = floor(fc / P), uv = (c + .5) * P / res.y;
+  float asp = res.x / res.y, x = uv.x - asp * (.5 + tilt.x * .12), y = uv.y;
+  float spread = (.1 + y * (.38 + tilt.y * .08)) * min(asp, 1.);
+  float wedge = 1. - smoothstep(.3, 1., abs(x) / spread);
+  float rays = .82 + .18 * sin(atan(x, y + .25) * 22. + t * .08);
+  float I = wedge * exp(-y * 4.2) * rays * (1. + .05 * sin(t * .9));
+  I += (1. - smoothstep(0., .012, y)) * (1. - smoothstep(.2, .3, abs(x)));   // the gap under the door
+  float q = I < .1 ? 0. : floor(clamp(I, 0., 1.) * 5. + bayer(c)) / 5.;
+  vec3 off = mix(bg, dark > .5 ? vec3(1.) : vec3(0.), .06);
+  vec3 lit = mix(off, GOLD, q * (dark > .5 ? .85 : .75));
+  return mix(bg, lit, dotMask(fc, P, P * (q > 0. ? .36 : .28)));
+}
+vec3 foil(vec2 fc) {
+  if (mode < .5) return cromo(fc);
+  if (mode < 1.5) return tablero(fc);
+  if (mode < 2.5) return papel(fc);
+  return umbral(fc);
 }
 float box(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
 void main() {
@@ -83,6 +155,16 @@ function readTint() {
   return c;
 }
 
+// Preview only: ?fondo=cromo|tablero|papel|umbral (remembered in this browser) picks the page background
+// while J chooses one. The chosen one replaces the others before this reaches main.
+const MODES = ['cromo', 'tablero', 'papel', 'umbral'];
+function mode() {
+  const q = new URLSearchParams(location.search).get('fondo');
+  if (q && MODES.includes(q)) localStorage.setItem('bab-fondo', q);
+  const m = localStorage.getItem('bab-fondo') ?? 'cromo';
+  return MODES.includes(m) ? m : 'cromo';
+}
+
 export function Holo() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -103,7 +185,7 @@ export function Holo() {
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     const U = (n: string) => gl.getUniformLocation(pr, n);
     const uRes = U('res'), uT = U('t'), uPx = U('px'), uDark = U('dark'), uTilt = U('tilt'), uBg = U('bg');
-    const uTint = U('tint'), uDpr = U('dpr'), uN = U('nl'), uLens = U('lens'), uLensP = U('lensP');
+    const uMode = U('mode'), uTint = U('tint'), uDpr = U('dpr'), uN = U('nl'), uLens = U('lens'), uLensP = U('lensP');
     const lv = new Float32Array(MAX_LENSES * 4), lpv = new Float32Array(MAX_LENSES * 3);
 
     const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -170,6 +252,7 @@ export function Holo() {
       gl.uniform3f(uBg, bg[0], bg[1], bg[2]);
       gl.uniform3f(uTint, tint[0], tint[1], tint[2]);
       gl.uniform1f(uDpr, dpr);
+      gl.uniform1f(uMode, MODES.indexOf(mode()));
       let k = 0;
       // clear lenses first, so a tinted lens inside a row is drawn over it
       if (!isStill()) for (const l of [...lenses].sort((x, y) => +x.tinted - +y.tinted)) {
