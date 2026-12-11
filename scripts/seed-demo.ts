@@ -1,4 +1,5 @@
-// Fills ./demo-data with example events, people and tickets, and prints each person's link and PIN.
+// Fills ./demo-data with a fictional evening (every venue, person and organizer is made up) and prints
+// each person's link and PIN. Dates follow today's date, so tonight's event is always tonight.
 import { randomBytes, scryptSync } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import * as R from '../src/core/rules';
@@ -7,41 +8,56 @@ import { emptyDb } from '../src/core/types';
 const rand: R.Rand = n => new Uint8Array(randomBytes(n));
 const hash: R.HashPin = (pin, salt) => scryptSync(pin, salt, 32).toString('hex');
 const now = new Date();
-const db = emptyDb();
-const gala = R.createEvent(db, { name: 'Cena de gala', date: '2026-12-14', time: '20:30', place: 'Casa Abzu, San Juan', capacity: 120 }, rand, now);
-const fiesta = R.createEvent(db, { name: 'Fiesta Noche boricua', date: '2026-12-14', time: '23:00', place: 'Casa Abzu, San Juan', capacity: 300, allowOther: true }, rand, now);
-const taller = R.createEvent(db, { name: 'Taller de cerámica', date: '2026-11-21', time: '10:00', place: 'Taller Abzu' }, rand, now);
+const day = (d: number) => { const x = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+const ago = (min: number) => new Date(now.getTime() - min * 60_000);
 const port = process.env.PORT || '8788';
 const out: string[] = [];
-const people = [['Lucía Mora', [[gala, 'R-0412', 1, 'agua'], [fiesta, 'R-0412', 2, 'boricua'], [taller, 'R-0415', 1, 'lamina']]],
-  ['Andrés Pita', [[gala, 'R-0413', 1, 'marquesina'], [fiesta, 'R-0413', 1, 'boricua']]],
-  ['Carmen Ruiz', [[taller, 'R-0414', 2, 'agua']]]] as const;
+const db = emptyDb();
+
+const jazz = R.createEvent(db, { name: 'Jazz on the Pier', date: day(0), time: '20:30', place: 'Pier 9 Hall, Port Wren', capacity: 120 }, rand, now);
+const market = R.createEvent(db, { name: 'Winter Lantern Market', date: day(6), time: '18:00', place: 'Old Mill Square, Port Wren', capacity: 400, allowOther: true }, rand, now);
+const clay = R.createEvent(db, { name: 'Clay & Coffee Workshop', date: day(-9), time: '10:00', place: 'Studio Nine' }, rand, now);
+// [name, [event, receipt, count, background]...]
+const people = [
+  ['Maya Lindqvist', [[jazz, 'R-1041', 2, 'agua'], [market, 'R-1042', 1, 'marquesina'], [market, 'R-1042', 1, 'lamina'], [clay, 'R-0987', 1, 'lamina']]],
+  ['Theo Hart', [[jazz, 'R-1043', 1, 'marquesina'], [market, 'R-1043', 2, 'agua']]],
+  ['Priya Raman', [[jazz, 'R-1044', 3, 'lamina']]],
+  ['Jonah Reyes', [[jazz, 'R-1045', 1, 'agua'], [clay, 'R-0988', 1, 'guilloche']]],
+  ['Ines Okafor', [[jazz, 'R-1046', 2, 'marquesina']]],
+  ['Sam Whitaker', [[jazz, 'R-1047', 1, 'agua'], [market, 'R-1048', 1, 'lamina']]],
+  ['Lena Brooks', [[jazz, 'R-1049', 2, 'lamina']]],
+  ['Oscar Nyberg', [[clay, 'R-0989', 2, 'agua'], [market, 'R-1050', 1, 'marquesina']]],
+] as const;
 for (const [name, lots] of people) {
   const { person, pin } = R.createPerson(db, { name }, rand, hash, now);
   for (const [ev, receipt, count, bg] of lots) R.issueTickets(db, { personId: person.id, eventId: ev.id, receipt, count, bg }, rand, now);
-  out.push(`${name.padEnd(12)} PIN ${pin}  http://localhost:${port}/t/${person.token}`);
+  out.push(`${name.padEnd(15)} PIN ${pin}  http://localhost:${port}/t/${person.token}`);
 }
-for (const i of [3, 4, 6]) R.redeem(db, db.tickets[i].code, new Date(now.getTime() - (7 - i) * 60_000));
-R.voidTicket(db, db.tickets[7].code, true, now);
-const admin = R.setupFirstAdmin(db, { user: 'admin', name: 'Admin', password: 'bab-demo-2026' }, rand, hash, now);
-const { password: doorPass } = R.createAccount(db, { user: 'puerta', name: 'Puerta', role: 'puerta' }, rand, hash, now);
+// tonight's door so far: two doors letting people in, one voided ticket; last month's workshop is over
+const doors = ['North door', 'South door'];
+db.tickets.filter(t => t.eventId === jazz.id).slice(1, 9).forEach((t, i) => R.redeem(db, t.code, ago(42 - i * 5), doors[i % 2]));
+db.tickets.filter(t => t.eventId === clay.id).slice(0, 4).forEach((t, i) => R.redeem(db, t.code, new Date(`${clay.date}T10:0${i}:00`), doors[0]));
+R.voidTicket(db, db.tickets.filter(t => t.eventId === jazz.id).at(-1)!.code, true, now);
+
+R.setupFirstAdmin(db, { user: 'admin', name: 'Admin', password: 'bab-demo-2026' }, rand, hash, now);
+const { password: doorPass } = R.createAccount(db, { user: 'puerta', name: 'Door', role: 'puerta' }, rand, hash, now);
 out.unshift(`Admin accounts (demo only): admin / bab-demo-2026 (admin) · puerta / ${doorPass} (door)`);
-// a client of Abzu Studio, with its own workspace, limits, admin, message and a ticket being passed on
+
+// an organizer with its own workspace, limits, admin, message template and a ticket being passed on
 R.workspaces(db);
-const cli = R.createWorkspace(db, { name: 'Casa Aurora', until: '2026-12-31', maxEvents: 3, maxTickets: 200 }, rand, now);
-const aurora = R.inWs(db, cli.id, false, d => {
-  const ev = R.createEvent(d, { name: 'Boda Aurora & Leo', date: '2026-12-05', time: '18:00', place: 'Hacienda Aurora, Cayey', capacity: 150 }, rand, now);
-  const { person, pin } = R.createPerson(d, { name: 'Marta Vidal' }, rand, hash, now);
-  const tk = R.issueTickets(d, { personId: person.id, eventId: ev.id, receipt: 'AU-0001', count: 4, bg: 'marquesina' }, rand, now);
+const ws = R.createWorkspace(db, { name: 'Lantern Theatre Co.', until: day(60), maxEvents: 5, maxTickets: 300 }, rand, now);
+const lantern = R.inWs(db, ws.id, false, d => {
+  const ev = R.createEvent(d, { name: 'A Midsummer Night (Preview)', date: day(3), time: '19:00', place: 'Lantern Theatre, Port Wren', capacity: 180 }, rand, now);
+  const { person, pin } = R.createPerson(d, { name: 'Ada Quinlan' }, rand, hash, now);
+  const tk = R.issueTickets(d, { personId: person.id, eventId: ev.id, receipt: 'LT-0001', count: 4, bg: 'marquesina' }, rand, now);
   R.shareTicket(d, person.id, tk[1].code, true, rand);
   R.passTicket(d, person.id, tk[2].code, true, rand);
-  R.createTemplate(d, { kind: 'link', name: 'Boda', body: '¡Hola, {nombre}! Aquí tienes tus tickets para la boda de Aurora & Leo: {enlace}\n{eventos}' }, rand, now);
-  const acc = R.createAccount(d, { user: 'aurora', name: 'Aurora', role: 'admin' }, rand, hash, now);
+  R.createTemplate(d, { kind: 'link', name: 'Preview night', body: 'Hi {name}! Your tickets for the preview: {link}\n{events}' }, rand, now);
+  const acc = R.createAccount(d, { user: 'lantern', name: 'Box office', role: 'admin' }, rand, hash, now);
   return { person, pin, acc, tk };
 });
-out.push(`Casa Aurora: aurora / ${aurora.acc.password} (workspace admin) · Marta Vidal PIN ${aurora.pin}  http://localhost:${port}/t/${aurora.person.token}`);
-out.push(`  shared: http://localhost:${port}/s/${aurora.tk[1].shareToken} · to collect: http://localhost:${port}/r/${aurora.tk[2].passToken}`);
-void admin;
+out.push(`Lantern Theatre Co.: lantern / ${lantern.acc.password} (workspace admin) · Ada Quinlan PIN ${lantern.pin}  http://localhost:${port}/t/${lantern.person.token}`);
+out.push(`  shared: http://localhost:${port}/s/${lantern.tk[1].shareToken} · to collect: http://localhost:${port}/r/${lantern.tk[2].passToken}`);
 db.rev = 1;
 mkdirSync('demo-data', { recursive: true });
 writeFileSync('demo-data/bab.json', JSON.stringify(db, null, 1));
