@@ -11,6 +11,11 @@ connection or the server drops, and syncs every redemption once it is back.
 
 ![Bâb: the admin and a guest's tickets](docs/media/hero.webp)
 
+| | | |
+|:-:|:-:|:-:|
+| <img src="docs/media/clip-gate.webp" width="260" alt="A guest types their PIN, the stub tears off and their tickets are dealt"> | <img src="docs/media/clip-stamp.webp" width="260" alt="The ticket is redeemed while its large QR is open: the dots fall and the stamp lands"> | <img src="docs/media/clip-door.webp" width="260" alt="The door's camera reads a ticket held up to it and lets the guest in"> |
+| **The PIN.** The stub tears off and the tickets are dealt. | **Live.** Redeemed at the door while the QR is open. | **The door.** The camera reads the QR and flashes the answer. |
+
 ## Highlights
 
 - **Offline-proof.** The door keeps a private copy of tonight's list and redeems without a server.
@@ -22,14 +27,21 @@ connection or the server drops, and syncs every redemption once it is back.
 
 ## Tour
 
+**The tickets.** Bâb's own designs are the default: **Water** (a dot screen of moving water over paper),
+**Marquee** (the event's name lit up like a sign) and **Print** (a large Nº over halftone water). Each one
+is drawn from code at a smooth, low frame rate, only while it is on screen. Seven more backgrounds,
+from Guilloché to Constellation, are one tap away.
+
+![Water, Marquee and Print tickets](docs/media/designs.webp)
+
 **Light and dark.** Both editions share every rule; tickets follow them as white paper or black card.
-The guest's PIN screen, their tickets and the large QR look right on any phone.
+The language and edition switches are liquid glass over the live background.
 
 ![Light and dark editions](docs/media/editions.webp)
 
-**The guest's page.** One link and a PIN. Tonight's tickets come first, the QR opens large from three
-hours before, and a redemption shows up live: the dots fall and the stamp lands. Guests can share a
-ticket live or pass it to someone else with the same code.
+**The guest's page.** One link and a PIN. Tonight's tickets come first, the QR opens large by itself
+from three hours before, and a redemption shows up live. Guests can share a ticket live, pass it to
+someone else with the same code, add it to their calendar or open the map.
 
 ![The guest's page on a phone](docs/media/person.webp)
 
@@ -46,9 +58,11 @@ on one strip that rearranges itself to any width.
 | | |
 |---|---|
 | ![Live activity wall](docs/media/wall.webp) | ![Large QR](docs/media/qr.webp) |
-| **Activity wall.** Redeemed versus total per event and the latest arrivals, full screen. | **Large QR.** Each piece travels from the small ticket; light dots on dark, never white. |
+| **Activity wall.** Redeemed versus total per event, per door, and the latest arrivals, full screen. | **Large QR.** Each piece travels from the small ticket; light dots on dark, never white. |
 | ![Workspaces](docs/media/workspaces.webp) | ![Tickets](docs/media/tickets.webp) |
-| **Workspaces.** Access dates, event and ticket limits, and allowed backgrounds per organizer. | **Tickets.** Search, void, reassign and send each guest their link and PIN. |
+| **Workspaces.** Access dates, event and ticket limits, and allowed backgrounds per organizer. | **Tickets.** Filter, void, reassign, change the background and send each guest their link and PIN. |
+| ![Before opening](docs/media/check.webp) | |
+| **Before opening.** Each door phone checks its saved list, server, camera, sound and battery. | |
 
 The complete picture of how it works is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -86,7 +100,7 @@ Node 22, no database needed:
 
 ```bash
 npm install
-npm run seed-demo        # fictional demo data; prints each guest's link and PIN
+npm run seed-demo        # a fictional evening dated today; prints each guest's link and PIN
 npm run build && PORT=8788 BAB_DATA=demo-data npx tsx src/server/main.ts
 ```
 
@@ -138,8 +152,8 @@ to update.
 ## Contributing
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md); report
-vulnerabilities privately as [SECURITY.md](SECURITY.md) describes. Every screenshot here uses fictional
-demo data (`npm run seed-demo`).
+vulnerabilities privately as [SECURITY.md](SECURITY.md) describes. Every screenshot and clip here shows
+a fictional evening: the venues, guests and organizers are made up by `npm run seed-demo`.
 
 ## License
 
